@@ -351,7 +351,7 @@ function mountLegacyHeader() {
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col md:flex-row items-center justify-between gap-2.5">
         <div class="hidden md:flex items-center gap-3 w-1/4">
           <div class="w-12 h-12 rounded-xl bg-[#0B3066] text-amber-400 flex items-center justify-center shadow-sm shrink-0 border border-amber-400/40 overflow-hidden">
-            <img src="favicon.png" alt="School Emblem"
+            <img src="favicon-192.png" alt="School Emblem"
               onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
               class="w-full h-full object-contain bg-white p-0.5" />
             <svg style="display:none" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
