@@ -1,341 +1,1434 @@
 /* ============================================================================
-   FILE: styles.css (v5.0 — PRABHAT CHANDAN & SANDHYA AARTI DIVINE SYSTEM)
-   Single Source of Truth for All Theme Tokens • 0% JS Lag • Sticky-Nav Safe
+   FILE: styles.css (v6.0 — VIDYA MANDIR HERITAGE DESIGN SYSTEM)
+   S.S. +2 High School, Gola (Est. 1940) • Zero-Lag Architectural CSS
+   Guardrails: 0 backdrop-filter • 0 blur • 0 raster textures • 1-line rollback
    ============================================================================ */
 
 /* ----------------------------------------------------------------------------
-   1. DAY MODE: "PRABHAT CHANDAN" (Warm Sacred Ivory, Matte Brass & Deep Teak)
+   1. MASTER COLOR ARCHITECTURE (DAY: DAWN COURTYARD • NIGHT: SANDHYA AARTI)
 ---------------------------------------------------------------------------- */
 :root,
 html[data-theme="light"] {
-  /* Core Surfaces */
-  --bg-page: #faf6ee;
-  --bg-secondary: #f1e8d8;
-  --bg-card: #fffdf9;
-  --bg-card-inner: #f4ede0;
-  --input-bg: #fffdf9;
+  /* Courtyard Stone Surfaces (4 Layers) */
+  --vm-page: #FBF5E8;
+  --vm-surface: #FFFCF5;
+  --vm-recess: #F3E9D4;
+  --vm-stone: #E8D9B8;
 
-  /* Typography */
-  --text-main: #1f1914;
-  --text-body: #443a31;
-  --text-muted: #786b5d;
+  /* Typography Ink */
+  --vm-ink: #1B2433;
+  --vm-ink-2: #3F4A5E;
+  --vm-ink-3: #5B6577;
 
-  /* Sacred Accents (WCAG AA Contrast Verified) */
-  --gold-primary: #9e6313;
-  --gold-bright: #c88a2b;
-  --saffron-primary: #b84314;
-  --crest-navy: #0b3066;
-  --crest-navy-deep: #072047;
+  /* Sanctum Navy (Exact School Emblem Match) */
+  --vm-navy-900: #071F44;
+  --vm-navy-700: #0B3066;
+  --vm-navy-500: #25508F;
+  --vm-on-navy: #F4EBD8;
 
-  /* Borders & Warm Ambient Shadows */
-  --border-card: #e5d8c1;
-  --border-hover: #c88a2b;
-  --card-shadow: 0 2px 14px rgba(120, 82, 28, 0.06), 0 1px 3px rgba(31, 25, 20, 0.04);
-  --card-shadow-hover: 0 10px 28px rgba(138, 92, 24, 0.12), 0 2px 6px rgba(31, 25, 20, 0.05);
-  --prabhat-aura: radial-gradient(ellipse 85% 420px at 50% -60px, rgba(217, 155, 45, 0.14) 0%, rgba(184, 67, 20, 0.04) 48%, transparent 78%);
-  --sticky-glass: rgba(244, 237, 224, 0.92);
-  --crown-gradient: linear-gradient(90deg, transparent 5%, rgba(200, 138, 43, 0.55) 50%, transparent 95%);
+  /* Temple Brass (The Lamp) */
+  --vm-brass-300: #E6C979;
+  --vm-brass-400: #D4A94F;
+  --vm-brass-500: #B8893A;
+  --vm-accent-text: #7A5A1E;
 
-  /* Unified Legacy Portal Bridge Tokens (Synced 1:1 — Zero Override Conflict) */
-  --leg-bg: var(--bg-page);
-  --leg-surface: var(--bg-card);
-  --leg-surface-alt: var(--bg-card-inner);
-  --leg-top-strip: var(--bg-secondary);
-  --leg-border: var(--border-card);
-  --leg-text: var(--text-main);
-  --leg-body: var(--text-body);
-  --leg-muted: var(--text-muted);
-  --leg-accent: var(--crest-navy);
-  --leg-gold: var(--gold-primary);
-  --leg-shadow: var(--card-shadow);
+  /* Kesar / Saffron Punctuation (Subtle, Never Neon) */
+  --vm-kesar-500: #D98A3D;
+  --vm-kesar-text: #9A4A0C;
+
+  /* Lines, Dawn Light & Crisp Architectural Depth */
+  --vm-line: rgba(122, 90, 30, 0.28);
+  --vm-line-soft: rgba(122, 90, 30, 0.16);
+  --vm-hatch: rgba(122, 90, 30, 0.045);
+  --vm-dawn-1: rgba(255, 190, 110, 0.34);
+  --vm-dawn-2: rgba(255, 226, 170, 0.55);
+  --vm-shadow-1:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(70, 48, 12, 0.10),
+    0 10px 18px -12px rgba(70, 48, 12, 0.30);
+  --vm-shadow-2:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 4px rgba(70, 48, 12, 0.12),
+    0 14px 22px -12px rgba(70, 48, 12, 0.38);
+  --vm-scrim: rgba(7, 31, 68, 0.64);
+
+  /* Heritage Typography Stack */
+  --vm-font-display: 'Spectral', 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --vm-font-body: 'Mukta', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vm-font-sanskrit: 'Tiro Devanagari Sanskrit', 'Mukta', serif;
+
+  /* --------------------------------------------------------------------------
+     MICRO-SVG SACRED CRAFT MASKS (~1.1 KB Total — Single Shape, Both Themes)
+  -------------------------------------------------------------------------- */
+  --vm-arch-window: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cpath fill='%23000' d='M0 0H40V20H36V12C36 7 27 6 20 3C13 6 4 7 4 12V20H0Z'/%3E%3C/svg%3E");
+  --vm-arch-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M2 16V10C2 5 10 4 16 1C22 4 30 5 30 10V16'/%3E%3C/svg%3E");
+  --vm-jaali: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M12 1L23 12L12 23L1 12Z'/%3E%3Ccircle cx='12' cy='12' r='2.2'/%3E%3C/svg%3E");
+  --vm-lotus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 2C14.6 7 14.6 12 12 17C9.4 12 9.4 7 12 2ZM12 18C7 17.4 3.6 14.4 2.5 9.5C7 9.8 10.4 12.6 12 18ZM12 18C17 17.4 20.4 14.4 21.5 9.5C17 9.8 13.6 12.6 12 18Z'/%3E%3Cpath fill='none' d='M9 21H15' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* --------------------------------------------------------------------------
+     BRIDGE TOKENS (Keeps Existing Dashboards, Admin & Question Studio Synced)
+  -------------------------------------------------------------------------- */
+  --bg-page: var(--vm-page);
+  --bg-secondary: var(--vm-recess);
+  --bg-card: var(--vm-surface);
+  --bg-card-inner: var(--vm-recess);
+  --input-bg: var(--vm-surface);
+  --text-main: var(--vm-ink);
+  --text-body: var(--vm-ink-2);
+  --text-muted: var(--vm-ink-3);
+  --gold-primary: var(--vm-accent-text);
+  --gold-bright: var(--vm-brass-400);
+  --saffron-primary: var(--vm-kesar-text);
+  --border-card: var(--vm-line-soft);
+  --border-hover: var(--vm-brass-500);
+  --card-shadow: var(--vm-shadow-1);
+
+  --leg-bg: var(--vm-page);
+  --leg-surface: var(--vm-surface);
+  --leg-surface-alt: var(--vm-recess);
+  --leg-top-strip: var(--vm-navy-900);
+  --leg-border: var(--vm-line-soft);
+  --leg-text: var(--vm-ink);
+  --leg-body: var(--vm-ink-2);
+  --leg-muted: var(--vm-ink-3);
+  --leg-accent: var(--vm-navy-700);
+  --leg-gold: var(--vm-accent-text);
+  --leg-shadow: var(--vm-shadow-1);
+}
+
+/* NIGHT MODE: EVENING SANDHYA AARTI */
+html[data-theme="dark"],
+html[data-theme="night"],
+html.dark,
+body.night-mode {
+  --vm-page: #10141E;
+  --vm-surface: #181D2A;
+  --vm-recess: #1F2535;
+  --vm-stone: #262C3C;
+
+  --vm-ink: #F4EBD8;
+  --vm-ink-2: #D3C9B3;
+  --vm-ink-3: #A39A87;
+
+  --vm-navy-900: #060F22;
+  --vm-navy-700: #0F2A57;
+  --vm-navy-500: #6C95D6;
+  --vm-on-navy: #F4EBD8;
+
+  --vm-brass-300: #EBCB82;
+  --vm-brass-400: #E2B85C;
+  --vm-brass-500: #C99A45;
+  --vm-accent-text: #E2B85C;
+
+  --vm-kesar-500: #F0A35E;
+  --vm-kesar-text: #F0A35E;
+
+  --vm-line: rgba(226, 184, 92, 0.26);
+  --vm-line-soft: rgba(226, 184, 92, 0.14);
+  --vm-hatch: rgba(226, 184, 92, 0.035);
+  --vm-dawn-1: rgba(240, 163, 94, 0.14);
+  --vm-dawn-2: rgba(226, 184, 92, 0.10);
+  --vm-shadow-1:
+    inset 0 1px 0 rgba(255, 230, 170, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.50),
+    0 10px 18px -12px rgba(0, 0, 0, 0.70);
+  --vm-shadow-2:
+    inset 0 1px 0 rgba(255, 230, 170, 0.08),
+    0 2px 4px rgba(0, 0, 0, 0.55),
+    0 14px 22px -12px rgba(0, 0, 0, 0.80);
+  --vm-scrim: rgba(3, 8, 20, 0.78);
 }
 
 /* ----------------------------------------------------------------------------
-   2. NIGHT MODE: "SANDHYA AARTI" (Warm Sanctum Obsidian & Soft Diya Amber)
----------------------------------------------------------------------------- */
-html[data-theme="dark"] {
-  /* Core Surfaces */
-  --bg-page: #120f0d;
-  --bg-secondary: #0d0a08;
-  --bg-card: #1b1613;
-  --bg-card-inner: #241d18;
-  --input-bg: #14100d;
-
-  /* Typography */
-  --text-main: #f7f1e5;
-  --text-body: #d6cbb8;
-  --text-muted: #a39583;
-
-  /* Sacred Accents */
-  --gold-primary: #f2be5c;
-  --gold-bright: #f5b942;
-  --saffron-primary: #f58549;
-  --crest-navy: #163e7a;
-  --crest-navy-deep: #0b244d;
-
-  /* Borders & Diya Ambient Shadows */
-  --border-card: #352b23;
-  --border-hover: #eab354;
-  --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(234, 179, 84, 0.05);
-  --card-shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(234, 179, 84, 0.11);
-  --prabhat-aura: radial-gradient(ellipse 85% 420px at 50% -60px, rgba(234, 179, 84, 0.11) 0%, rgba(184, 67, 20, 0.04) 45%, transparent 78%);
-  --sticky-glass: rgba(27, 22, 19, 0.92);
-  --crown-gradient: linear-gradient(90deg, transparent 5%, rgba(242, 190, 92, 0.48) 50%, transparent 95%);
-
-  /* Unified Legacy Portal Bridge Tokens */
-  --leg-bg: var(--bg-page);
-  --leg-surface: var(--bg-card);
-  --leg-surface-alt: var(--bg-card-inner);
-  --leg-top-strip: var(--bg-secondary);
-  --leg-border: var(--border-card);
-  --leg-text: var(--text-main);
-  --leg-body: var(--text-body);
-  --leg-muted: var(--text-muted);
-  --leg-accent: var(--crest-navy);
-  --leg-gold: var(--gold-primary);
-  --leg-shadow: var(--card-shadow);
-}
-
-/* ----------------------------------------------------------------------------
-   3. GLOBAL BASE & STATIC PRABHAT SURYA AURA (0% GPU Animation Overhead)
+   2. GLOBAL BASE, FONT SYNTHESIS GUARD & SAFE STICKY-NAV OVERFLOW
 ---------------------------------------------------------------------------- */
 html {
-  scroll-padding-top: 4.5rem;
-  scrollbar-color: rgba(200, 138, 43, 0.55) var(--bg-secondary);
+  scroll-padding-top: 4.25rem;
+  font-synthesis: none;
+  scrollbar-color: var(--vm-brass-500) var(--vm-recess);
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 html,
 body {
-  background-color: var(--bg-page) !important;
-  color: var(--text-main) !important;
+  background-color: var(--vm-page);
+  color: var(--vm-ink);
   overflow-x: clip;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-body {
-  background-image: var(--prabhat-aura);
-  background-repeat: no-repeat;
-  background-attachment: scroll;
+  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 ::selection {
-  background-color: rgba(200, 138, 43, 0.24);
-  color: var(--text-main);
+  background-color: rgba(212, 169, 79, 0.28);
+  color: var(--vm-ink);
 }
 
-/* ----------------------------------------------------------------------------
-   4. TYPOGRAPHY & LEGACY UTILITY TOKENS
----------------------------------------------------------------------------- */
+/* Base Utility Tokens (Backward Compatible Even Without .heritage) */
 .t-heading,
 .theme-heading,
 .leg-text-primary {
-  color: var(--text-main) !important;
+  color: var(--vm-ink);
 }
 
 .t-body,
 .theme-subtext,
 .leg-text-body {
-  color: var(--text-body) !important;
+  color: var(--vm-ink-2);
 }
 
 .t-muted,
 .theme-muted,
 .leg-text-muted {
-  color: var(--text-muted) !important;
+  color: var(--vm-ink-3);
 }
 
 .t-gold {
-  color: var(--gold-primary) !important;
+  color: var(--vm-accent-text);
 }
 
 .t-saffron {
-  color: var(--saffron-primary) !important;
+  color: var(--vm-kesar-text);
 }
 
 .leg-border {
-  border-color: var(--border-card) !important;
+  border-color: var(--vm-line);
 }
 
-/* ----------------------------------------------------------------------------
-   5. SACRED INSTITUTIONAL SURFACES & BRASS HAIRLINE CROWN
----------------------------------------------------------------------------- */
 .sacred-card {
   position: relative;
   min-width: 0;
-  background-color: var(--bg-card);
-  color: var(--text-main);
-  border: 1px solid var(--border-card);
-  box-shadow: var(--card-shadow);
-  overflow: hidden;
-  transition:
-    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.3s ease;
-}
-
-/* Subtle 2px Matte Temple Brass Hairline at top of every card */
-.sacred-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--crown-gradient);
-  opacity: 0.72;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-/* Hover physics scoped strictly to mouse/trackpad devices (zero sticky tap on mobile) */
-@media (hover: hover) and (pointer: fine) {
-  .sacred-card:hover {
-    border-color: var(--border-hover);
-    box-shadow: var(--card-shadow-hover);
-    transform: translateY(-2px);
-  }
-
-  .sacred-card:hover::before {
-    opacity: 1;
-  }
+  background-color: var(--vm-surface);
+  color: var(--vm-ink);
+  border: 1px solid var(--vm-line-soft);
+  box-shadow: var(--vm-shadow-1);
 }
 
 .sacred-inner-box {
-  background-color: var(--bg-card-inner);
-  border: 1px solid var(--border-card);
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-
-.sacred-footer-surface {
-  background-color: var(--bg-secondary);
-  border-top: 1px solid var(--border-card);
+  background-color: var(--vm-recess);
+  border: 1px solid var(--vm-line-soft);
 }
 
 .sacred-input {
   min-width: 0;
   max-width: 100%;
-  background-color: var(--input-bg);
-  color: var(--text-main);
-  border: 1px solid var(--border-card);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  background-color: var(--vm-surface);
+  color: var(--vm-ink);
+  border: 1px solid var(--vm-line);
+  border-radius: 10px;
+  min-height: 44px;
+  transition: border-color 0.18s ease;
 }
 
 .sacred-input:focus {
-  border-color: var(--border-hover);
-  box-shadow: 0 0 0 3px rgba(200, 138, 43, 0.16);
-  outline: none;
+  border-color: var(--vm-brass-500);
+  outline: 2px solid var(--vm-navy-500);
+  outline-offset: 2px;
 }
 
 .sacred-input::placeholder {
-  color: var(--text-muted);
+  color: var(--vm-ink-3);
 }
 
-/* Warm Suvarna (Antique Gold) Gradient Text */
-.suvarna-text {
-  background: linear-gradient(90deg, #9e6313 0%, #c88a2b 50%, #b84314 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-html[data-theme="dark"] .suvarna-text {
-  background: linear-gradient(90deg, #fde68a 0%, #f2be5c 52%, #f58549 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* Keep Legacy Marquee Surface Working Smoothly */
+.leg-marquee-surface {
+  background-color: var(--vm-navy-700);
+  border-bottom: 2px solid var(--vm-brass-500);
 }
 
 /* ----------------------------------------------------------------------------
-   6. HEADER MASTHEAD, STICKY NAV & MARQUEE DIVINE POLISH
+   3. HERITAGE TYPOGRAPHY SCALE (SCOPED TO body.heritage)
 ---------------------------------------------------------------------------- */
-.leg-tier-1 {
-  background-color: var(--leg-top-strip);
-  border-color: var(--leg-border);
-  border-top: 3px solid var(--gold-bright);
+body.heritage {
+  font-family: var(--vm-font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--vm-ink);
+  background-color: var(--vm-page);
 }
 
-.leg-tier-2 {
+/* Remap Tailwind bold utilities to Spectral 600 (Mukta has 400 only; keep mono untouched) */
+.heritage .font-bold:not(.font-mono):not([lang="hi"]):not([lang="sa"]),
+.heritage .font-semibold:not(.font-mono):not([lang="hi"]):not([lang="sa"]),
+.heritage .font-extrabold:not(.font-mono):not([lang="hi"]):not([lang="sa"]),
+.heritage strong:not([lang="hi"]):not([lang="sa"]),
+.heritage b:not([lang="hi"]):not([lang="sa"]) {
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+}
+
+/* Devanagari Protection Rule: Zero Tracking, Zero Uppercase Transform */
+.heritage [lang="hi"],
+.heritage [lang="sa"],
+.heritage .vm-devanagari,
+.heritage .vm-motto {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.heritage .vm-motto {
+  font-family: var(--vm-font-sanskrit);
+  font-weight: 400;
+  color: var(--vm-accent-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.heritage .vm-motto::before,
+.heritage .vm-motto::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  background-color: var(--vm-brass-500);
+  -webkit-mask: var(--vm-lotus) center / contain no-repeat;
+  mask: var(--vm-lotus) center / contain no-repeat;
+}
+
+/* ----------------------------------------------------------------------------
+   4. PURE-CSS & MICRO-SVG SACRED CRAFT UTILITIES
+---------------------------------------------------------------------------- */
+
+/* 4.1 Arcade Threshold (Toran) & Brass Arch Outline */
+.vm-toran {
+  height: 20px;
+  width: 100%;
+  background-color: var(--vm-recess);
+  -webkit-mask: var(--vm-arch-window) 0 0 / 40px 20px repeat-x;
+  mask: var(--vm-arch-window) 0 0 / 40px 20px repeat-x;
+  pointer-events: none;
+}
+
+.vm-toran--flip {
+  transform: scaleY(-1);
+}
+
+.vm-arch-line {
+  height: 16px;
+  width: 100%;
+  background-color: var(--vm-brass-500);
+  -webkit-mask: var(--vm-arch-line) 0 0 / 32px 16px repeat-x;
+  mask: var(--vm-arch-line) 0 0 / 32px 16px repeat-x;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .vm-toran {
+    height: 14px;
+    -webkit-mask-size: 28px 14px;
+    mask-size: 28px 14px;
+  }
+
+  .vm-arch-line {
+    height: 12px;
+    -webkit-mask-size: 24px 12px;
+    mask-size: 24px 12px;
+  }
+}
+
+/* 4.2 Masthead Diamond Jaali Lattice (Right-Edge Only, Never Full Viewport) */
+.heritage .masthead {
+  position: relative;
+  isolation: isolate;
+}
+
+.heritage .masthead::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(44%, 340px);
+  z-index: -1;
+  background-color: var(--vm-brass-500);
+  opacity: 0.09;
+  pointer-events: none;
+  -webkit-mask: var(--vm-jaali) 0 0 / 24px 24px repeat;
+  mask: var(--vm-jaali) 0 0 / 24px 24px repeat;
+}
+
+@media (max-width: 520px) {
+  .heritage .masthead::after {
+    display: none;
+  }
+}
+
+/* 4.3 Double Brass Hairline Divider with Centred Lotus Node */
+.vm-rule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 560px;
+  margin: 2.5rem auto;
+}
+
+.vm-rule::before,
+.vm-rule::after {
+  content: "";
+  flex: 1;
+  height: 5px;
+  border-block: 1px solid var(--vm-brass-500);
+  opacity: 0.75;
+}
+
+.vm-rule i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  background-color: var(--vm-brass-500);
+  -webkit-mask: var(--vm-lotus) center / contain no-repeat;
+  mask: var(--vm-lotus) center / contain no-repeat;
+}
+
+/* 4.4 Signature Section Heading (English Eyebrow + Double Brass Underline) */
+.heritage .vm-head {
+  text-align: center;
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  font-size: clamp(1.55rem, 1.15rem + 1.6vw, 2.3rem);
+  line-height: 1.16;
+  color: var(--vm-navy-700);
+  letter-spacing: -0.01em;
+}
+
+.heritage .vm-head::before {
+  content: attr(data-eyebrow);
+  display: block;
+  margin-bottom: 0.55rem;
+  font-family: var(--vm-font-body);
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vm-accent-text);
+}
+
+.heritage .vm-head::after {
+  content: "";
+  display: block;
+  width: 84px;
+  height: 7px;
+  margin: 0.85rem auto 0;
+  border-block: 1px solid var(--vm-brass-500);
+}
+
+html[data-theme="dark"] .heritage .vm-head,
+html[data-theme="night"] .heritage .vm-head,
+html.dark .heritage .vm-head {
+  color: var(--vm-ink);
+}
+
+/* 4.5 Plaque Card (4px Carved Stone + Inner Hairline + Opposite Brass L-Brackets) */
+.heritage .vm-plaque,
+.heritage .sacred-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--vm-line-soft);
+  border-radius: 4px;
+  outline: 1px solid var(--vm-line-soft);
+  outline-offset: -6px;
+  box-shadow: var(--vm-shadow-1);
+  color: var(--vm-ink);
   background:
-    radial-gradient(ellipse 65% 120% at 50% 0%, rgba(200, 138, 43, 0.08) 0%, transparent 72%),
-    var(--leg-surface);
-  border-color: var(--leg-border);
+    linear-gradient(var(--vm-brass-500), var(--vm-brass-500)) left 9px top 9px / 14px 1.5px no-repeat,
+    linear-gradient(var(--vm-brass-500), var(--vm-brass-500)) left 9px top 9px / 1.5px 14px no-repeat,
+    linear-gradient(var(--vm-brass-500), var(--vm-brass-500)) right 9px bottom 9px / 14px 1.5px no-repeat,
+    linear-gradient(var(--vm-brass-500), var(--vm-brass-500)) right 9px bottom 9px / 1.5px 14px no-repeat,
+    var(--vm-surface);
+  contain: layout style;
 }
 
-.leg-tier-3 {
-  background-color: var(--leg-surface-alt);
-  border-color: var(--leg-border);
+/* Plain Plaque Variant for Forms, Tables, Dashboards & Paper Studio (No Corner Brackets) */
+.heritage .vm-plaque--plain {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--vm-line-soft);
+  border-radius: 4px;
+  outline: 1px solid var(--vm-line-soft);
+  outline-offset: -6px;
+  box-shadow: var(--vm-shadow-1);
+  background: var(--vm-surface);
+  color: var(--vm-ink);
+  contain: layout style;
 }
 
-#legacy-sticky-nav {
+@media (hover: hover) and (pointer: fine) {
+  .heritage .vm-plaque,
+  .heritage .sacred-card {
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+
+  .heritage .vm-plaque:hover,
+  .heritage .sacred-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--vm-brass-500);
+  }
+}
+
+.heritage a.vm-plaque:active,
+.heritage a.sacred-card:active,
+.heritage button.vm-plaque:active {
+  transform: scale(0.992);
+  border-color: var(--vm-brass-500);
+}
+
+/* 4.6 Arch Niche (Icons, Portraits & School Emblem) */
+.heritage .vm-niche {
+  border-radius: 999px 999px 0 0;
+  border: 2px solid var(--vm-brass-500);
+  box-shadow: 0 0 0 3px var(--vm-surface), 0 0 0 4px var(--vm-line);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background-color: var(--vm-navy-700);
+  color: var(--vm-brass-300);
+  flex-shrink: 0;
+}
+
+.heritage .vm-niche img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.heritage .vm-niche--emblem {
+  width: 56px;
+  height: 66px;
+  background-color: var(--vm-surface);
+  padding: 4px;
+}
+
+.heritage .vm-niche--emblem img {
+  object-fit: contain;
+  object-position: center;
+}
+
+.heritage .vm-niche--icon {
+  width: 48px;
+  height: 56px;
+}
+
+.heritage .vm-niche--portrait {
+  width: 92px;
+  height: 112px;
+}
+
+/* 4.7 Static Courtyard Dawn Wash & Dressed Sandstone Alternating Band */
+.heritage .vm-dawn {
+  background:
+    radial-gradient(70% 55% at 88% 0%, var(--vm-dawn-2), transparent 70%),
+    radial-gradient(50% 45% at 0% 12%, var(--vm-dawn-1), transparent 70%),
+    var(--vm-page);
+}
+
+html[data-theme="dark"] .heritage .vm-dawn,
+html[data-theme="night"] .heritage .vm-dawn,
+html.dark .heritage .vm-dawn {
+  background:
+    radial-gradient(65% 42% at 50% 0%, var(--vm-dawn-1), transparent 70%),
+    radial-gradient(45% 35% at 50% 8%, var(--vm-dawn-2), transparent 65%),
+    var(--vm-page);
+}
+
+.heritage .vm-sandstone {
+  background:
+    repeating-linear-gradient(135deg, var(--vm-hatch) 0 1px, transparent 1px 4px),
+    var(--vm-recess);
+  border-block: 1px solid var(--vm-line-soft);
+  border-radius: 4px;
+}
+
+/* ----------------------------------------------------------------------------
+   5A. 4-TIER MASTHEAD, STICKY NAV & MOBILE DRAWER
+---------------------------------------------------------------------------- */
+
+/* Tier 1: Govt of Jharkhand Sanctum Utility Strip */
+.heritage .vm-util,
+.heritage .leg-tier-1 {
+  background-color: var(--vm-navy-900);
+  color: var(--vm-on-navy);
+  border-bottom: 1px solid rgba(184, 137, 58, 0.55);
+  min-height: 36px;
+}
+
+.heritage .vm-util .leg-text-primary,
+.heritage .leg-tier-1 .leg-text-primary {
+  color: var(--vm-on-navy);
+}
+
+.heritage .vm-util .leg-text-muted,
+.heritage .leg-tier-1 .leg-text-muted {
+  color: rgba(244, 235, 216, 0.78);
+}
+
+.heritage .vm-util button,
+.heritage .leg-tier-1 button {
+  color: var(--vm-on-navy);
+  border-color: rgba(230, 201, 121, 0.28);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.heritage .vm-util #legacy-top-login-icon,
+.heritage .leg-tier-1 #legacy-top-login-icon {
+  color: var(--vm-brass-300);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heritage .vm-util button:hover,
+  .heritage .leg-tier-1 button:hover {
+    background-color: rgba(230, 201, 121, 0.14);
+    color: var(--vm-brass-300);
+  }
+}
+
+/* Tier 2: Courtyard Masthead */
+.heritage .leg-tier-2,
+.heritage .masthead {
+  background-color: var(--vm-surface);
+  border-bottom: 1px solid var(--vm-line-soft);
+}
+
+.heritage .masthead h1,
+.heritage .leg-tier-2 h1 {
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 3.8vw, 2.05rem);
+  line-height: 1.12;
+  color: var(--vm-navy-700);
+  letter-spacing: -0.01em;
+}
+
+html[data-theme="dark"] .heritage .masthead h1,
+html[data-theme="night"] .heritage .masthead h1,
+html.dark .heritage .masthead h1,
+html[data-theme="dark"] .heritage .leg-tier-2 h1,
+html.dark .heritage .leg-tier-2 h1 {
+  color: var(--vm-ink);
+}
+
+.heritage .vm-estd {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--vm-accent-text);
+  border: 1px solid var(--vm-line);
+  outline: 1px solid var(--vm-line-soft);
+  outline-offset: 2px;
+  padding: 2px 10px;
+  background-color: var(--vm-page);
+}
+
+.heritage .vm-seal {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid var(--vm-brass-500);
+  outline: 1px solid var(--vm-line);
+  outline-offset: 3px;
+  background-color: var(--vm-navy-700);
+  color: var(--vm-brass-300);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--vm-font-display);
+  font-size: 0.62rem;
+  line-height: 1.1;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Tier 3: Solid Sanctum Navy Sticky Nav (Zero Transparency, Zero Blur) */
+.heritage #legacy-sticky-nav,
+.heritage .vm-nav {
   position: sticky;
   top: 0;
   z-index: 60;
-  background-color: var(--sticky-glass);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--leg-border);
-  transition: box-shadow 0.25s ease, background-color 0.3s ease;
+  background-color: var(--vm-navy-700);
+  color: var(--vm-on-navy);
+  border-bottom: 1px solid var(--vm-brass-500);
 }
 
-#legacy-sticky-nav.is-stuck {
-  box-shadow: 0 8px 24px rgba(72, 48, 16, 0.12);
+.heritage #legacy-sticky-nav.is-stuck {
+  box-shadow: 0 6px 18px -6px rgba(7, 31, 68, 0.45);
 }
 
-html[data-theme="dark"] #legacy-sticky-nav.is-stuck {
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-}
-
-.leg-nav-item {
+.heritage .leg-nav-item,
+.heritage .vm-nav__link {
   position: relative;
-  color: var(--text-main);
-  border-radius: 0.5rem;
-  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+  font-family: var(--vm-font-body);
+  font-weight: 400;
+  font-size: 0.94rem;
+  color: var(--vm-on-navy);
+  padding: 0.72rem 0.85rem;
+  border-radius: 0;
+  background: transparent;
+  transition: color 0.18s ease;
 }
 
-.leg-nav-item:hover:not(.leg-nav-active) {
-  background-color: rgba(200, 138, 43, 0.14);
-  color: var(--gold-primary);
+.heritage .leg-nav-item::after,
+.heritage .vm-nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--vm-brass-300);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s ease;
 }
 
-.leg-nav-active {
-  background: linear-gradient(135deg, #eab354 0%, #c88a2b 100%) !important;
-  color: #1a120b !important;
-  box-shadow: 0 2px 10px rgba(200, 138, 43, 0.32);
+@media (hover: hover) and (pointer: fine) {
+  .heritage .leg-nav-item:hover,
+  .heritage .vm-nav__link:hover {
+    color: var(--vm-brass-300);
+    background: transparent;
+  }
 }
 
-.leg-marquee-surface {
-  background: linear-gradient(90deg, #072047 0%, #0b3066 50%, #072047 100%);
-  border-bottom: 2px solid #d49633;
+.heritage .leg-nav-item.leg-nav-active,
+.heritage .vm-nav__link.is-active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--vm-brass-300);
+}
+
+.heritage .leg-nav-item.leg-nav-active::after,
+.heritage .vm-nav__link.is-active::after {
+  transform: scaleX(1);
+}
+
+/* Brass Heritage Primary Button */
+.heritage .vm-btn--brass,
+.heritage #legacy-nav-auth-btn,
+.heritage #legacy-mobile-auth-btn {
+  background-color: var(--vm-brass-400);
+  color: var(--vm-navy-900);
+  border: 1px solid var(--vm-brass-500);
+  border-radius: 10px;
+  min-height: 36px;
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 0.18s ease, transform 0.14s ease;
+}
+
+.heritage .vm-btn--brass:active,
+.heritage #legacy-nav-auth-btn:active,
+.heritage #legacy-mobile-auth-btn:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heritage .vm-btn--brass:hover,
+  .heritage #legacy-nav-auth-btn:hover,
+  .heritage #legacy-mobile-auth-btn:hover {
+    background-color: var(--vm-brass-300);
+  }
+}
+
+.heritage #legacy-mobile-menu-btn {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(230, 201, 121, 0.42);
+  color: var(--vm-on-navy);
+  min-height: 40px;
+  border-radius: 10px;
+}
+
+/* Mobile Slide Drawer (Solid Scrim, Zero Blur, Double Brass Edge) */
+.heritage #legacy-mobile-drawer,
+.heritage .vm-drawer__scrim {
+  background-color: var(--vm-scrim);
+}
+
+.heritage .mobile-drawer-panel,
+.heritage .vm-drawer {
+  width: min(86vw, 340px);
+  background-color: var(--vm-surface);
+  color: var(--vm-ink);
+  border-left: 5px double var(--vm-brass-500);
+  border-right: 1px solid var(--vm-line);
+}
+
+.heritage .vm-drawer__head {
+  background-color: var(--vm-navy-900);
+  color: var(--vm-on-navy);
+}
+
+.heritage .leg-drawer-item,
+.heritage .vm-drawer__link {
+  min-height: 50px;
+  border-radius: 0;
+  border-bottom: 1px dotted var(--vm-line);
+  font-family: var(--vm-font-body);
+  font-size: 1.02rem;
+  color: var(--vm-ink);
+  background: transparent;
+}
+
+.heritage .leg-drawer-item.is-active {
+  background-color: var(--vm-recess);
+  color: var(--vm-navy-700);
+  box-shadow: inset 3px 0 0 var(--vm-brass-500);
+}
+
+html[data-theme="dark"] .heritage .leg-drawer-item.is-active,
+html.dark .heritage .leg-drawer-item.is-active {
+  color: var(--vm-brass-300);
 }
 
 /* ----------------------------------------------------------------------------
-   7. CINEMATIC HERO SANCTUARY BACKDROP (Harmonized Warm Diya + Heritage Navy)
+   5B. LIVE NEWS MARQUEE (TIER 4 — RECESSED SANDSTONE CHANNEL)
 ---------------------------------------------------------------------------- */
-.hero-fallback-bg {
+.heritage #legacy-marquee-bar,
+.heritage .vm-news {
+  background: var(--vm-recess);
+  color: var(--vm-ink);
+  border-top: 1px solid var(--vm-line);
+  border-bottom: 1px solid var(--vm-line);
+  box-shadow:
+    inset 0 1px 0 var(--vm-surface),
+    inset 0 -1px 0 var(--vm-surface);
+}
+
+.heritage .vm-news__label {
+  background-color: var(--vm-navy-700);
+  color: var(--vm-brass-300);
+  padding: 0.4rem 1.35rem 0.4rem 0.85rem;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+  font-family: var(--vm-font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.heritage .vm-news__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--vm-brass-300);
+  flex-shrink: 0;
+}
+
+.heritage #legacy-marquee-track,
+.heritage .vm-news__track {
+  color: var(--vm-ink);
+  font-family: var(--vm-font-body);
+  font-size: 0.96rem;
+}
+
+.heritage .legacy-marquee-item {
+  color: var(--vm-ink);
+  transition: color 0.16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heritage .legacy-marquee-item:hover {
+    color: var(--vm-navy-700);
+    text-decoration: underline;
+    text-decoration-color: var(--vm-brass-500);
+    text-underline-offset: 3px;
+  }
+
+  html[data-theme="dark"] .heritage .legacy-marquee-item:hover,
+  html.dark .heritage .legacy-marquee-item:hover {
+    color: var(--vm-brass-300);
+  }
+}
+
+.heritage .vm-news__sep {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 16px;
+  background-color: var(--vm-brass-500);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.heritage .legacy-marquee-viewport:focus-within .legacy-marquee-track {
+  animation-play-state: paused;
+}
+
+/* ----------------------------------------------------------------------------
+   5C. HERO SANCTUARY (IVORY ARCADE + DAWN WASH + MOBILE DOMED SHEET)
+---------------------------------------------------------------------------- */
+.heritage #luxury-hero-section {
+  border-radius: 4px;
+  border: 1px solid var(--vm-line);
+  background-color: var(--vm-navy-900);
+  box-shadow: var(--vm-shadow-2);
+}
+
+.heritage .hero-fallback-bg {
   background:
-    radial-gradient(circle at 82% 24%, rgba(234, 179, 84, 0.18) 0%, transparent 46%),
-    radial-gradient(circle at 18% 82%, rgba(11, 48, 102, 0.52) 0%, transparent 56%),
-    #081121;
+    linear-gradient(0deg, rgba(212, 169, 79, 0.24) 0%, transparent 34%),
+    radial-gradient(circle at 84% 22%, rgba(230, 201, 121, 0.16) 0%, transparent 45%),
+    var(--vm-navy-900);
 }
 
-.hero-desktop-fade {
-  background: linear-gradient(
-    96deg,
-    #081121 0%,
-    rgba(8, 17, 33, 0.94) 36%,
-    rgba(8, 17, 33, 0.62) 56%,
-    rgba(8, 17, 33, 0.14) 78%,
-    rgba(8, 17, 33, 0.30) 100%
-  );
+.heritage .hero-desktop-fade {
+  background:
+    linear-gradient(0deg, rgba(212, 169, 79, 0.26) 0%, transparent 32%),
+    linear-gradient(
+      90deg,
+      rgba(7, 31, 68, 0.94) 0%,
+      rgba(7, 31, 68, 0.80) 36%,
+      rgba(7, 31, 68, 0.32) 68%,
+      rgba(7, 31, 68, 0.06) 100%
+    );
+}
+
+html[data-theme="dark"] .heritage .hero-desktop-fade,
+html.dark .heritage .hero-desktop-fade {
+  background:
+    linear-gradient(0deg, rgba(240, 163, 94, 0.16) 0%, transparent 32%),
+    linear-gradient(
+      90deg,
+      rgba(6, 15, 34, 0.95) 0%,
+      rgba(6, 15, 34, 0.82) 36%,
+      rgba(6, 15, 34, 0.34) 68%,
+      rgba(6, 15, 34, 0.08) 100%
+    );
+}
+
+.heritage #luxury-hero-section > .vm-toran {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 25;
+}
+
+.heritage .vm-hero-title {
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 3.45rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #FFFCF5;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.heritage .vm-hero-btn-primary {
+  background: var(--vm-brass-400);
+  color: var(--vm-navy-900);
+  border: 1px solid var(--vm-brass-500);
+  border-radius: 10px;
+  min-height: 48px;
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 0.18s ease, transform 0.14s ease;
+}
+
+.heritage .vm-hero-btn-secondary {
+  background: transparent;
+  color: var(--vm-on-navy);
+  border: 1.5px solid rgba(244, 235, 216, 0.72);
+  border-radius: 10px;
+  min-height: 48px;
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heritage .vm-hero-btn-primary:hover {
+    background-color: var(--vm-brass-300);
+  }
+
+  .heritage .vm-hero-btn-secondary:hover {
+    background-color: rgba(244, 235, 216, 0.12);
+    border-color: var(--vm-brass-300);
+  }
+}
+
+/* Pillar Stats with Vertical Brass Dividers */
+.heritage .vm-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(230, 201, 121, 0.28);
+  padding-top: 1rem;
+}
+
+.heritage .vm-hero-stat {
+  padding-inline: 0.75rem;
+}
+
+.heritage .vm-hero-stat:first-child {
+  padding-left: 0;
+}
+
+.heritage .vm-hero-stat + .vm-hero-stat {
+  border-left: 1px solid rgba(230, 201, 121, 0.45);
+}
+
+.heritage .vm-hero-stat__num {
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+  line-height: 1.05;
+  color: var(--vm-brass-300);
+}
+
+.heritage .vm-hero-stat__lbl {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vm-on-navy);
+  margin-top: 0.25rem;
+}
+
+/* Right-Edge Solid Quick Dock (Zero Blur) */
+.heritage .vm-quick-dock {
+  background-color: rgba(255, 252, 245, 0.96);
+  border: 1px solid var(--vm-brass-500);
+  border-radius: 4px;
+  box-shadow: var(--vm-shadow-1);
+}
+
+.heritage .vm-quick-dock button {
+  color: var(--vm-navy-700);
+  min-width: 48px;
+  min-height: 44px;
+  border-radius: 4px;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.heritage .vm-quick-dock button + button {
+  border-top: 1px dotted var(--vm-line);
+}
+
+html[data-theme="dark"] .heritage .vm-quick-dock,
+html.dark .heritage .vm-quick-dock {
+  background-color: rgba(24, 29, 42, 0.96);
+}
+
+html[data-theme="dark"] .heritage .vm-quick-dock button,
+html.dark .heritage .vm-quick-dock button {
+  color: var(--vm-brass-300);
+}
+
+/* Mobile Domed Ivory Sheet (Activates ONLY When Mobile Campus Photo Is Visible!) */
+@media (max-width: 767px) {
+  .heritage #hero-mobile-photo-wrap:not(.hidden) {
+    height: 56vw;
+    max-height: 300px;
+    aspect-ratio: auto;
+  }
+
+  .heritage #hero-mobile-photo-wrap:not(.hidden) .vm-hero-mobile-wash {
+    background: linear-gradient(0deg, rgba(212, 169, 79, 0.42) 0%, transparent 45%);
+  }
+
+  .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body {
+    margin-top: -26px;
+    border-radius: 50% 50% 0 0 / 26px 26px 0 0;
+    border-top: 2px solid var(--vm-brass-500);
+    background-color: var(--vm-page);
+    color: var(--vm-ink);
+    padding-top: 2.25rem;
+    position: relative;
+    z-index: 3;
+  }
+
+  .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-title {
+    color: var(--vm-navy-700);
+    text-shadow: none;
+    font-size: 1.95rem;
+  }
+
+  html[data-theme="dark"] .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-title,
+  html.dark .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-title {
+    color: var(--vm-ink);
+  }
+
+  .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-sub,
+  .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-stat__lbl,
+  .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-quote-en {
+    color: var(--vm-ink-2);
+  }
+
+  .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-eyebrow,
+  .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-stat__num {
+    color: var(--vm-accent-text);
+  }
+
+  .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-btn-secondary {
+    color: var(--vm-navy-700);
+    border-color: var(--vm-line);
+    background-color: var(--vm-surface);
+  }
+
+  html[data-theme="dark"] .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-btn-secondary,
+  html.dark .heritage #hero-mobile-photo-wrap:not(.hidden) + .vm-hero-body .vm-hero-btn-secondary {
+    color: var(--vm-ink);
+  }
+
+  .heritage .vm-quick-dock--mobile {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .heritage .vm-quick-dock--mobile button {
+    border: 1px solid var(--vm-line);
+    background-color: var(--vm-surface);
+    min-height: 48px;
+  }
 }
 
 /* ----------------------------------------------------------------------------
-   8. ACCESSIBILITY, SCROLLBAR & REDUCED MOTION
+   5D. PRINCIPAL'S DESK & OFFICIAL NOTICE BOARD (DISPATCH SEALS)
 ---------------------------------------------------------------------------- */
-button {
+.heritage .vm-principal-quote {
+  position: relative;
+  padding-top: 1.65rem;
+  background-color: var(--vm-recess);
+  border: 1px solid var(--vm-line-soft);
+  border-radius: 4px;
+}
+
+.heritage .vm-principal-quote::before {
+  content: "\201C";
+  position: absolute;
+  top: -0.2rem;
+  left: 0.75rem;
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--vm-brass-500);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.heritage .vm-notice-board {
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--vm-line-soft);
+  background-color: var(--vm-surface);
+  box-shadow: var(--vm-shadow-1);
+}
+
+.heritage .vm-notice-board__head {
+  background-color: var(--vm-navy-700);
+  color: var(--vm-on-navy);
+  border-bottom: 3px double var(--vm-brass-500);
+  padding: 0.9rem 1.15rem;
+}
+
+.heritage .vm-notice-list {
+  max-height: 460px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--vm-brass-500) transparent;
+}
+
+.heritage .vm-notice {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px dotted var(--vm-line);
+  background-color: var(--vm-surface);
+  transition: background-color 0.16s ease;
+}
+
+.heritage .vm-notice:last-child {
+  border-bottom: 0;
+}
+
+.heritage .vm-notice--urgent {
+  box-shadow: inset 3px 0 0 var(--vm-kesar-500);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heritage .vm-notice:hover {
+    background-color: var(--vm-recess);
+  }
+}
+
+.heritage .vm-notice:active {
+  background-color: var(--vm-recess);
+}
+
+.heritage .vm-notice__seal {
+  width: 52px;
+  height: 58px;
+  border-radius: 999px 999px 4px 4px;
+  border: 1.5px solid var(--vm-brass-500);
+  background-color: var(--vm-navy-700);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.heritage .vm-notice__day {
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--vm-brass-300);
+}
+
+.heritage .vm-notice__mon {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vm-on-navy);
+  margin-top: 2px;
+}
+
+.heritage .vm-chip {
+  display: inline-block;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid var(--vm-brass-500);
+  color: var(--vm-accent-text);
+  background: transparent;
+}
+
+.heritage .vm-chip--urgent {
+  border-color: var(--vm-kesar-500);
+  color: var(--vm-kesar-text);
+}
+
+/* ----------------------------------------------------------------------------
+   5E. WINGS, INFRASTRUCTURE, SCHOLARSHIPS, FAQ & CAMPUS MAP
+---------------------------------------------------------------------------- */
+
+/* Academic Wing Card Overhanging Niche & Large Numeral */
+.heritage .vm-wing-card {
+  padding-top: 2.35rem;
+  margin-top: 1.6rem;
+  overflow: visible;
+}
+
+.heritage .vm-wing-card__niche {
+  position: absolute;
+  top: -28px;
+  left: 1.25rem;
+}
+
+.heritage .vm-wing-num {
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.05;
+  color: var(--vm-navy-700);
+}
+
+html[data-theme="dark"] .heritage .vm-wing-num,
+html.dark .heritage .vm-wing-num {
+  color: var(--vm-brass-300);
+}
+
+/* Framed Print Mount (Infrastructure & Gallery Photos) */
+.heritage .vm-frame {
+  padding: 6px;
+  background-color: var(--vm-surface);
+  border: 1px solid var(--vm-line);
+  border-radius: 4px;
+}
+
+/* Filter Pills (Scholarships, Faculty & Question Bank) */
+.heritage .scheme-filter-btn,
+.heritage .faculty-filter-btn,
+.heritage .vm-pill {
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--vm-line);
+  background-color: var(--vm-surface);
+  color: var(--vm-ink-2);
+  font-family: var(--vm-font-body);
+  font-size: 0.85rem;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.heritage .scheme-filter-btn.bg-amber-500,
+.heritage .faculty-filter-btn.bg-amber-500,
+.heritage .vm-pill.is-active {
+  background-color: var(--vm-navy-700);
+  border-color: var(--vm-brass-500);
+  color: var(--vm-brass-300);
+}
+
+.heritage .scheme-filter-btn.bg-amber-500::before,
+.heritage .faculty-filter-btn.bg-amber-500::before,
+.heritage .vm-pill.is-active::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 7px;
+  background-color: var(--vm-brass-300);
+  transform: rotate(45deg);
+  vertical-align: middle;
+}
+
+/* FAQ Accordion (<details> with Rotating Lotus Mask) */
+.heritage details.vm-plaque,
+.heritage details.sacred-card {
+  padding: 0;
+}
+
+.heritage details summary {
+  list-style: none;
+  position: relative;
+  min-height: 54px;
+  padding: 14px 52px 14px 18px;
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  font-size: 1.02rem;
+  line-height: 1.32;
+  color: var(--vm-ink);
+  cursor: pointer;
+}
+
+.heritage details summary::-webkit-details-marker {
+  display: none;
+}
+
+.heritage details summary::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  background-color: var(--vm-brass-500);
+  -webkit-mask: var(--vm-lotus) center / contain no-repeat;
+  mask: var(--vm-lotus) center / contain no-repeat;
+  transition: transform 0.2s ease;
+}
+
+.heritage details[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.heritage details[open] {
+  box-shadow: var(--vm-shadow-1), inset 3px 0 0 var(--vm-brass-500);
+}
+
+.heritage details > p {
+  font-family: var(--vm-font-body);
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--vm-ink-2);
+  padding: 0 18px 18px;
+  margin-top: 0;
+  border-top: 1px dotted var(--vm-line);
+  padding-top: 12px;
+}
+
+/* ----------------------------------------------------------------------------
+   5F. FOOTER, ARCH-DOMED AUTH MODAL, DASHBOARDS & OTHER VIEWS
+---------------------------------------------------------------------------- */
+.heritage footer.vm-footer {
+  position: relative;
+  background-color: var(--vm-navy-900);
+  color: var(--vm-on-navy);
+  border-top: 0;
+}
+
+.heritage footer.vm-footer > .vm-toran {
+  background-color: var(--vm-page);
+}
+
+.heritage .vm-footer-roundel {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  background-color: var(--vm-surface);
+  border: 3px solid var(--vm-brass-500);
+  padding: 4px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.heritage .vm-footer-plaque {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(230, 201, 121, 0.38);
+  border-radius: 4px;
+}
+
+/* Auth Modal: Solid Scrim (Zero Blur) + Gentle Architectural Arch Dome */
+.heritage #legacy-auth-modal,
+.heritage #legacy-info-modal,
+.heritage #portal-dashboard-modal {
+  background-color: var(--vm-scrim);
+}
+
+.heritage #legacy-auth-card {
+  border-radius: 50% 50% 12px 12px / 48px 48px 12px 12px;
+  border: 1px solid var(--vm-brass-500);
+  border-top-width: 2px;
+  background: linear-gradient(165deg, var(--vm-navy-700) 0%, var(--vm-navy-900) 100%);
+  box-shadow: var(--vm-shadow-2);
+}
+
+@media (max-width: 480px) {
+  .heritage #legacy-auth-card {
+    border-radius: 26px 26px 8px 8px;
+  }
+}
+
+/* Data-Dense Tables (Dashboards & Question Bank) */
+.heritage .vm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.heritage .vm-table thead th {
+  background-color: var(--vm-recess);
+  border-bottom: 2px solid var(--vm-brass-500);
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+}
+
+.heritage .vm-table tbody tr:nth-child(even) {
+  background-color: var(--vm-page);
+}
+
+.heritage .vm-table tbody td {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px dotted var(--vm-line);
+}
+
+/* ----------------------------------------------------------------------------
+   6. PERFORMANCE GUARDRAILS, FOCUS RINGS & PRINT PROTECTION
+---------------------------------------------------------------------------- */
+.heritage .vm-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
+}
+
+button,
+a {
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -343,17 +1436,56 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--gold-bright);
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--vm-navy-500);
   outline-offset: 2px;
 }
 
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] input:focus-visible,
+html[data-theme="dark"] summary:focus-visible,
+html.dark button:focus-visible,
+html.dark a:focus-visible {
+  outline-color: var(--vm-brass-300);
+}
+
+/* Reduced Motion: Stop Marquee & Transitions Cleanly */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .legacy-marquee-viewport {
+    overflow-x: auto;
+  }
+
+  .legacy-marquee-track {
+    animation: none !important;
+  }
+}
+
+/* Question Paper Studio A4 Print Protection (Pure Black-on-White Always) */
+@media print {
+  html,
+  body,
+  body.heritage {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .vm-toran,
+  .vm-arch-line,
+  .vm-rule {
+    display: none !important;
   }
 }
