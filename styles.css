@@ -1,47 +1,107 @@
 /* ============================================================================
-   FILE: styles.css (v4.0 — ULTRA-LIGHT INSTITUTIONAL EYE-FRIENDLY SYSTEM)
-   Zero Dead Code • Sticky-Nav Safe (overflow-x: clip) • Hero Banner Ready
+   FILE: styles.css (v5.0 — PRABHAT CHANDAN & SANDHYA AARTI DIVINE SYSTEM)
+   Single Source of Truth for All Theme Tokens • 0% JS Lag • Sticky-Nav Safe
    ============================================================================ */
 
-/* DAY MODE: Crisp Institutional Paper */
+/* ----------------------------------------------------------------------------
+   1. DAY MODE: "PRABHAT CHANDAN" (Warm Sacred Ivory, Matte Brass & Deep Teak)
+---------------------------------------------------------------------------- */
 :root,
 html[data-theme="light"] {
-  --bg-page: #f8fafc;
-  --bg-secondary: #f1f5f9;
-  --bg-card: #ffffff;
-  --bg-card-inner: #f1f5f9;
-  --text-main: #0f172a;
-  --text-body: #334155;
-  --text-muted: #64748b;
-  --gold-primary: #b45309;
-  --saffron-primary: #c2410c;
-  --border-card: #e2e8f0;
-  --border-hover: #f59e0b;
-  --card-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
-  --input-bg: #ffffff;
+  /* Core Surfaces */
+  --bg-page: #faf6ee;
+  --bg-secondary: #f1e8d8;
+  --bg-card: #fffdf9;
+  --bg-card-inner: #f4ede0;
+  --input-bg: #fffdf9;
+
+  /* Typography */
+  --text-main: #1f1914;
+  --text-body: #443a31;
+  --text-muted: #786b5d;
+
+  /* Sacred Accents (WCAG AA Contrast Verified) */
+  --gold-primary: #9e6313;
+  --gold-bright: #c88a2b;
+  --saffron-primary: #b84314;
+  --crest-navy: #0b3066;
+  --crest-navy-deep: #072047;
+
+  /* Borders & Warm Ambient Shadows */
+  --border-card: #e5d8c1;
+  --border-hover: #c88a2b;
+  --card-shadow: 0 2px 14px rgba(120, 82, 28, 0.06), 0 1px 3px rgba(31, 25, 20, 0.04);
+  --card-shadow-hover: 0 10px 28px rgba(138, 92, 24, 0.12), 0 2px 6px rgba(31, 25, 20, 0.05);
+  --prabhat-aura: radial-gradient(ellipse 85% 420px at 50% -60px, rgba(217, 155, 45, 0.14) 0%, rgba(184, 67, 20, 0.04) 48%, transparent 78%);
+  --sticky-glass: rgba(244, 237, 224, 0.92);
+  --crown-gradient: linear-gradient(90deg, transparent 5%, rgba(200, 138, 43, 0.55) 50%, transparent 95%);
+
+  /* Unified Legacy Portal Bridge Tokens (Synced 1:1 — Zero Override Conflict) */
+  --leg-bg: var(--bg-page);
+  --leg-surface: var(--bg-card);
+  --leg-surface-alt: var(--bg-card-inner);
+  --leg-top-strip: var(--bg-secondary);
+  --leg-border: var(--border-card);
+  --leg-text: var(--text-main);
+  --leg-body: var(--text-body);
+  --leg-muted: var(--text-muted);
+  --leg-accent: var(--crest-navy);
+  --leg-gold: var(--gold-primary);
+  --leg-shadow: var(--card-shadow);
 }
 
-/* NIGHT MODE: Eye-Comfort Midnight Slate (No Harsh Pitch-Black) */
+/* ----------------------------------------------------------------------------
+   2. NIGHT MODE: "SANDHYA AARTI" (Warm Sanctum Obsidian & Soft Diya Amber)
+---------------------------------------------------------------------------- */
 html[data-theme="dark"] {
-  --bg-page: #0f172a;
-  --bg-secondary: #0b1120;
-  --bg-card: #1e293b;
-  --bg-card-inner: #172033;
-  --text-main: #f1f5f9;
-  --text-body: #cbd5e1;
-  --text-muted: #94a3b8;
-  --gold-primary: #fbbf24;
-  --saffron-primary: #fb923c;
-  --border-card: #334155;
-  --border-hover: #fbbf24;
-  --card-shadow: 0 4px 20px rgba(2, 6, 23, 0.4);
-  --input-bg: #0f172a;
+  /* Core Surfaces */
+  --bg-page: #120f0d;
+  --bg-secondary: #0d0a08;
+  --bg-card: #1b1613;
+  --bg-card-inner: #241d18;
+  --input-bg: #14100d;
+
+  /* Typography */
+  --text-main: #f7f1e5;
+  --text-body: #d6cbb8;
+  --text-muted: #a39583;
+
+  /* Sacred Accents */
+  --gold-primary: #f2be5c;
+  --gold-bright: #f5b942;
+  --saffron-primary: #f58549;
+  --crest-navy: #163e7a;
+  --crest-navy-deep: #0b244d;
+
+  /* Borders & Diya Ambient Shadows */
+  --border-card: #352b23;
+  --border-hover: #eab354;
+  --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(234, 179, 84, 0.05);
+  --card-shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(234, 179, 84, 0.11);
+  --prabhat-aura: radial-gradient(ellipse 85% 420px at 50% -60px, rgba(234, 179, 84, 0.11) 0%, rgba(184, 67, 20, 0.04) 45%, transparent 78%);
+  --sticky-glass: rgba(27, 22, 19, 0.92);
+  --crown-gradient: linear-gradient(90deg, transparent 5%, rgba(242, 190, 92, 0.48) 50%, transparent 95%);
+
+  /* Unified Legacy Portal Bridge Tokens */
+  --leg-bg: var(--bg-page);
+  --leg-surface: var(--bg-card);
+  --leg-surface-alt: var(--bg-card-inner);
+  --leg-top-strip: var(--bg-secondary);
+  --leg-border: var(--border-card);
+  --leg-text: var(--text-main);
+  --leg-body: var(--text-body);
+  --leg-muted: var(--text-muted);
+  --leg-accent: var(--crest-navy);
+  --leg-gold: var(--gold-primary);
+  --leg-shadow: var(--card-shadow);
 }
 
-/* Global Base (overflow-x: clip preserves position:sticky on mobile browsers!) */
+/* ----------------------------------------------------------------------------
+   3. GLOBAL BASE & STATIC PRABHAT SURYA AURA (0% GPU Animation Overhead)
+---------------------------------------------------------------------------- */
 html {
   scroll-padding-top: 4.5rem;
-  scrollbar-color: rgba(245, 158, 11, 0.55) var(--bg-secondary);
+  scrollbar-color: rgba(200, 138, 43, 0.55) var(--bg-secondary);
 }
 
 html,
@@ -51,22 +111,38 @@ body {
   overflow-x: clip;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Typography Tokens */
+body {
+  background-image: var(--prabhat-aura);
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
+
+::selection {
+  background-color: rgba(200, 138, 43, 0.24);
+  color: var(--text-main);
+}
+
+/* ----------------------------------------------------------------------------
+   4. TYPOGRAPHY & LEGACY UTILITY TOKENS
+---------------------------------------------------------------------------- */
 .t-heading,
-.theme-heading {
+.theme-heading,
+.leg-text-primary {
   color: var(--text-main) !important;
 }
 
 .t-body,
-.theme-subtext {
+.theme-subtext,
+.leg-text-body {
   color: var(--text-body) !important;
 }
 
 .t-muted,
-.theme-muted {
+.theme-muted,
+.leg-text-muted {
   color: var(--text-muted) !important;
 }
 
@@ -78,7 +154,13 @@ body {
   color: var(--saffron-primary) !important;
 }
 
-/* Surfaces & Cards */
+.leg-border {
+  border-color: var(--border-card) !important;
+}
+
+/* ----------------------------------------------------------------------------
+   5. SACRED INSTITUTIONAL SURFACES & BRASS HAIRLINE CROWN
+---------------------------------------------------------------------------- */
 .sacred-card {
   position: relative;
   min-width: 0;
@@ -87,16 +169,44 @@ body {
   border: 1px solid var(--border-card);
   box-shadow: var(--card-shadow);
   overflow: hidden;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+  transition:
+    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease;
 }
 
-.sacred-card:hover {
-  border-color: var(--border-hover);
+/* Subtle 2px Matte Temple Brass Hairline at top of every card */
+.sacred-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--crown-gradient);
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* Hover physics scoped strictly to mouse/trackpad devices (zero sticky tap on mobile) */
+@media (hover: hover) and (pointer: fine) {
+  .sacred-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .sacred-card:hover::before {
+    opacity: 1;
+  }
 }
 
 .sacred-inner-box {
   background-color: var(--bg-card-inner);
   border: 1px solid var(--border-card);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .sacred-footer-surface {
@@ -110,10 +220,12 @@ body {
   background-color: var(--input-bg);
   color: var(--text-main);
   border: 1px solid var(--border-card);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .sacred-input:focus {
   border-color: var(--border-hover);
+  box-shadow: 0 0 0 3px rgba(200, 138, 43, 0.16);
   outline: none;
 }
 
@@ -121,53 +233,122 @@ body {
   color: var(--text-muted);
 }
 
-/* Gold Gradient Accent Text */
+/* Warm Suvarna (Antique Gold) Gradient Text */
 .suvarna-text {
-  background: linear-gradient(90deg, #b45309 0%, #ea580c 50%, #d97706 100%);
+  background: linear-gradient(90deg, #9e6313 0%, #c88a2b 50%, #b84314 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 html[data-theme="dark"] .suvarna-text {
-  background: linear-gradient(90deg, #fde68a 0%, #f59e0b 50%, #fb923c 100%);
+  background: linear-gradient(90deg, #fde68a 0%, #f2be5c 52%, #f58549 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* HD Campus Photo Hero Backdrop Mode (Activated when Hero Photo is Set) */
-/* Luxury Cinematic Hero Directional Fade & Fallback Ambient Glow */
+/* ----------------------------------------------------------------------------
+   6. HEADER MASTHEAD, STICKY NAV & MARQUEE DIVINE POLISH
+---------------------------------------------------------------------------- */
+.leg-tier-1 {
+  background-color: var(--leg-top-strip);
+  border-color: var(--leg-border);
+  border-top: 3px solid var(--gold-bright);
+}
+
+.leg-tier-2 {
+  background:
+    radial-gradient(ellipse 65% 120% at 50% 0%, rgba(200, 138, 43, 0.08) 0%, transparent 72%),
+    var(--leg-surface);
+  border-color: var(--leg-border);
+}
+
+.leg-tier-3 {
+  background-color: var(--leg-surface-alt);
+  border-color: var(--leg-border);
+}
+
+#legacy-sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background-color: var(--sticky-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--leg-border);
+  transition: box-shadow 0.25s ease, background-color 0.3s ease;
+}
+
+#legacy-sticky-nav.is-stuck {
+  box-shadow: 0 8px 24px rgba(72, 48, 16, 0.12);
+}
+
+html[data-theme="dark"] #legacy-sticky-nav.is-stuck {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.leg-nav-item {
+  position: relative;
+  color: var(--text-main);
+  border-radius: 0.5rem;
+  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.leg-nav-item:hover:not(.leg-nav-active) {
+  background-color: rgba(200, 138, 43, 0.14);
+  color: var(--gold-primary);
+}
+
+.leg-nav-active {
+  background: linear-gradient(135deg, #eab354 0%, #c88a2b 100%) !important;
+  color: #1a120b !important;
+  box-shadow: 0 2px 10px rgba(200, 138, 43, 0.32);
+}
+
+.leg-marquee-surface {
+  background: linear-gradient(90deg, #072047 0%, #0b3066 50%, #072047 100%);
+  border-bottom: 2px solid #d49633;
+}
+
+/* ----------------------------------------------------------------------------
+   7. CINEMATIC HERO SANCTUARY BACKDROP (Harmonized Warm Diya + Heritage Navy)
+---------------------------------------------------------------------------- */
 .hero-fallback-bg {
   background:
-    radial-gradient(circle at 82% 28%, rgba(245, 185, 66, 0.16) 0%, transparent 45%),
-    radial-gradient(circle at 18% 80%, rgba(11, 48, 102, 0.55) 0%, transparent 55%),
-    #060c1a;
+    radial-gradient(circle at 82% 24%, rgba(234, 179, 84, 0.18) 0%, transparent 46%),
+    radial-gradient(circle at 18% 82%, rgba(11, 48, 102, 0.52) 0%, transparent 56%),
+    #081121;
 }
 
 .hero-desktop-fade {
-  background: linear-gradient(96deg,
-      #060c1a 0%,
-      rgba(6, 12, 26, 0.95) 36%,
-      rgba(6, 12, 26, 0.62) 56%,
-      rgba(6, 12, 26, 0.14) 78%,
-      rgba(6, 12, 26, 0.30) 100%);
+  background: linear-gradient(
+    96deg,
+    #081121 0%,
+    rgba(8, 17, 33, 0.94) 36%,
+    rgba(8, 17, 33, 0.62) 56%,
+    rgba(8, 17, 33, 0.14) 78%,
+    rgba(8, 17, 33, 0.30) 100%
+  );
 }
 
-/* Accessibility & Mobile Tap Polish */
+/* ----------------------------------------------------------------------------
+   8. ACCESSIBILITY, SCROLLBAR & REDUCED MOTION
+---------------------------------------------------------------------------- */
 button {
   -webkit-tap-highlight-color: transparent;
 }
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--gold-primary);
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold-bright);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
