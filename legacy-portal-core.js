@@ -1,11 +1,11 @@
 // ============================================================================
-// FILE: legacy-portal-core.js (v4.3 — PRABHAT CHANDAN & SANDHYA AARTI EDITION)
-// Upgrades in v4.3:
-//  1. Removed conflicting :root CSS overrides (styles.css is Single Source of Truth)
-//  2. Harmonized Masthead, Frosted Sticky Nav, Brass Active Pill & Heritage Marquee
-//  3. Added Global Escape-Key Modal/Drawer Dismiss & Clean DOM Insertion Order
-//  4. Synced Mobile Browser theme-color Bar with Prabhat Chandan / Sandhya Aarti
-//  5. 100% Intact: Firebase Auth, Class 1–12 Signup, Photo Compressor, Routing & Bridge
+// FILE: legacy-portal-core.js (v6.0 — MULTI-PAGE HERITAGE + SANDHYA AARTI DEFAULT)
+// Upgrades in v6.0:
+//  1. Default Theme: Sandhya Aarti (Night Mode) with crisp Day Mode toggle
+//  2. True Multi-Page Architecture (MPA) Navigation + Active-Page Auto-Detection
+//  3. MPA-Smart switchView / Gallery / Question Bank Redirects (Zero Legacy Breaks)
+//  4. 5-Minute sessionStorage Notice Cache (Protects Firestore Spark Read Quota)
+//  5. Compact Mobile Top Chrome (~75px Screen Reclaimed on 360px Phones)
 // ============================================================================
 
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -28,6 +28,18 @@ import {
   query
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+const THEME_STORAGE_KEY = "gola_school_theme_v2";
+const NOTICE_CACHE_KEY = "gola_notices_cache_v1";
+const NOTICE_CACHE_TTL_MS = 5 * 60 * 1000;
+
+const PAGE_ROUTES = {
+  home: "index.html",
+  "guru-stambh": "guru-stambh.html",
+  "gaurav-stambh": "gaurav-stambh.html",
+  gallery: "gallery.html",
+  papers: "question-bank.html"
+};
+
 let fbApp = null;
 let fbAuth = null;
 let fbDb = null;
@@ -36,6 +48,17 @@ let currentUserProfile = null;
 let liveNoticesList = [];
 let fontScaleStep = 0;
 let signupTeacherPhotoDataUrl = "";
+
+function getCurrentPageKey() {
+  const fromBody = document.body && document.body.dataset ? document.body.dataset.page : "";
+  if (fromBody) return fromBody;
+  const path = (window.location.pathname || "").toLowerCase();
+  if (path.includes("guru-stambh")) return "guru-stambh";
+  if (path.includes("gaurav-stambh")) return "gaurav-stambh";
+  if (path.includes("gallery")) return "gallery";
+  if (path.includes("question-bank")) return "papers";
+  return "home";
+}
 
 function escapeSafe(str) {
   const d = document.createElement("div");
@@ -88,7 +111,6 @@ function compressAvatarFile(file) {
   });
 }
 
-// Stealth Admin Guard: Only Student / Teacher / Pending Teacher are public portal users
 function isPublicPortalUser() {
   return Boolean(
     currentUser &&
@@ -156,22 +178,24 @@ function initFirebaseSafe() {
 }
 
 // ============================================================================
-// 2. PRABHAT CHANDAN / SANDHYA AARTI THEME ENGINE & STRUCTURAL ANIMATIONS
+// 2. SANDHYA AARTI (DEFAULT) / DAWN COURTYARD THEME ENGINE
 // ============================================================================
 function applyEyeFriendlyTheme(mode) {
-  const safeMode = mode === "dark" ? "dark" : "light";
+  const safeMode = mode === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", safeMode);
   document.documentElement.classList.toggle("dark", safeMode === "dark");
-  localStorage.setItem("gola_school_theme", safeMode);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, safeMode);
+  } catch (e) {}
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute("content", safeMode === "dark" ? "#120f0d" : "#0b3066");
+  if (metaTheme) metaTheme.setAttribute("content", safeMode === "dark" ? "#060F22" : "#071F44");
 
   updateThemeToggleUI(safeMode);
 }
 
 function toggleEyeFriendlyTheme() {
-  const current = document.documentElement.getAttribute("data-theme") || "light";
+  const current = document.documentElement.getAttribute("data-theme") || "dark";
   applyEyeFriendlyTheme(current === "dark" ? "light" : "dark");
 }
 
@@ -181,16 +205,15 @@ function updateThemeToggleUI(mode) {
   const topLbl = document.getElementById("legacy-theme-lbl");
   const drawerLbl = document.getElementById("legacy-drawer-theme-lbl");
 
-  if (topIcon) topIcon.textContent = isDark ? "☀️" : "🌙";
+  if (topIcon) topIcon.textContent = isDark ? "☀" : "☾";
   if (topLbl) topLbl.textContent = isDark ? "Day" : "Night";
-  if (drawerLbl) drawerLbl.textContent = isDark ? "☀️ Switch to Day Mode" : "🌙 Switch to Night Mode";
+  if (drawerLbl) drawerLbl.textContent = isDark ? "Switch to Day Mode" : "Switch to Night Mode";
 }
 
-function injectEyeFriendlyStyles() {
+function injectStructuralMotionStyles() {
   if (document.getElementById("legacy-portal-styles")) return;
   const style = document.createElement("style");
   style.id = "legacy-portal-styles";
-  // Structural & motion rules only — all colors & theme tokens live in styles.css (Zero Conflict)
   style.textContent = `
     .legacy-marquee-viewport { overflow: hidden; white-space: nowrap; position: relative; }
     .legacy-marquee-track {
@@ -207,21 +230,13 @@ function injectEyeFriendlyStyles() {
       100% { transform: translate3d(-50%, 0, 0); }
     }
 
-    .auth-royal-gradient {
-      background: linear-gradient(155deg, #8e1b2d 0%, #56142f 48%, #161838 100%);
-    }
-    .auth-btn-gradient {
-      background: linear-gradient(90deg, #8e1b2d 0%, #5c1632 55%, #1d1d42 100%);
-    }
-    .auth-btn-gradient:hover { filter: brightness(1.08); }
-
-    .auth-sheet-animate { animation: legSheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .auth-sheet-animate { animation: legSheetIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes legSheetIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .mobile-drawer-panel { animation: legDrawerIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .mobile-drawer-panel { animation: legDrawerIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes legDrawerIn {
       from { transform: translateX(-100%); }
       to { transform: translateX(0); }
@@ -234,177 +249,172 @@ function injectEyeFriendlyStyles() {
 }
 
 // ============================================================================
-// 3. 4-TIER MASTHEAD + SEPARATE STICKY NAV BAR + MARQUEE + MOBILE DRAWER
+// 3. COMPACT 4-TIER VIDYA MANDIR HEADER + STICKY NAV + MARQUEE + DRAWER
 // ============================================================================
 const NAV_ITEMS = [
-  { key: "home", label: "Home", icon: "🏛️" },
-  { key: "guru-stambh", label: "Guru Stambh (Faculty)", icon: "👨‍🏫" },
-  { key: "gaurav-stambh", label: "Gaurav Stambh (Alumni)", icon: "🏆" },
-  { key: "gallery", label: "Gallery", icon: "🖼️" },
-  { key: "papers", label: "Question Bank", icon: "📝" },
-  { key: "academics", label: "Academics & Syllabus", icon: "📚" },
-  { key: "schemes", label: "Scholarships", icon: "🎓" },
-  { key: "student-corner", label: "Student Corner", icon: "📄" }
+  { key: "home", label: "Home" },
+  { key: "guru-stambh", label: "Guru Stambh (Faculty)" },
+  { key: "gaurav-stambh", label: "Gaurav Stambh (Alumni)" },
+  { key: "gallery", label: "Gallery" },
+  { key: "papers", label: "Question Bank" },
+  { key: "academics", label: "Academics & Syllabus" },
+  { key: "schemes", label: "Scholarships" },
+  { key: "student-corner", label: "Student Corner" }
 ];
 
 function mountLegacyHeader() {
   if (document.getElementById("legacy-masthead")) return;
+  const activePage = getCurrentPageKey();
 
-  // 1) HEADER (Tier 1 Utility + Tier 2 Masthead — scrolls away smoothly)
   const header = document.createElement("header");
   header.id = "legacy-masthead";
   header.className = "w-full relative z-50";
 
   header.innerHTML = `
-    <div class="leg-tier-1 w-full border-b">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-9 flex items-center justify-between gap-2 text-[11px] font-semibold">
+    <div class="vm-util leg-tier-1 w-full">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 min-h-[32px] flex items-center justify-between gap-2 text-[10.5px] sm:text-[12px]">
         <div class="flex items-center gap-2 sm:gap-3 truncate">
-          <span class="tracking-wide uppercase leg-text-primary font-bold">GOVERNMENT OF JHARKHAND</span>
+          <span class="tracking-wider uppercase font-semibold leg-text-primary">GOVERNMENT OF JHARKHAND</span>
           <span class="hidden sm:inline opacity-40">|</span>
-          <span class="hidden sm:inline tracking-wide uppercase leg-text-muted">DEPARTMENT OF SCHOOL EDUCATION &amp; LITERACY</span>
+          <span class="hidden sm:inline tracking-wider uppercase leg-text-muted">DEPARTMENT OF SCHOOL EDUCATION &amp; LITERACY</span>
         </div>
 
-        <div class="flex items-center divide-x leg-border border-x h-full shrink-0">
+        <div class="flex items-center gap-1.5 py-1 shrink-0">
           <button id="legacy-theme-toggle" type="button" title="Toggle Day / Night Mode" aria-label="Toggle Day or Night Mode"
-            class="px-2.5 h-full hover:bg-amber-600/10 flex items-center gap-1 leg-text-primary transition-colors cursor-pointer">
-            <span id="legacy-theme-icon">🌙</span>
-            <span id="legacy-theme-lbl" class="hidden sm:inline text-[11px] font-bold">Night</span>
+            class="px-2 py-0.5 sm:py-1 rounded-[4px] border flex items-center gap-1 text-[11px] cursor-pointer">
+            <span id="legacy-theme-icon" aria-hidden="true">☀</span>
+            <span id="legacy-theme-lbl" class="hidden sm:inline">Day</span>
           </button>
 
           <button id="legacy-top-login-icon" type="button" title="Portal Login" aria-label="Portal Login"
-            class="px-2.5 h-full hover:bg-amber-600/10 flex items-center gap-1.5 leg-text-primary transition-colors cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            class="hidden md:flex px-2 py-1 rounded-[4px] border items-center gap-1.5 text-[11px] font-semibold cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
             </svg>
-            <span id="legacy-top-user-lbl" class="hidden md:inline text-[11px] font-bold">Portal Login</span>
+            <span id="legacy-top-user-lbl">Portal Login</span>
           </button>
 
           <button id="legacy-search-btn" type="button" title="Quick Search (Ctrl + K)" aria-label="Search Portal"
-            class="px-2.5 h-full hover:bg-amber-600/10 flex items-center justify-center leg-text-primary transition-colors cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            class="px-2 py-0.5 sm:py-1 rounded-[4px] border flex items-center justify-center cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
             </svg>
           </button>
 
           <button id="legacy-font-dec" type="button" title="Decrease Text Size" aria-label="Decrease Text Size"
-            class="px-2 h-full hover:bg-amber-600/10 text-[11px] font-bold leg-text-body cursor-pointer">A-</button>
+            class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-[4px] border text-[10.5px] cursor-pointer">A-</button>
 
           <button id="legacy-font-inc" type="button" title="Increase Text Size" aria-label="Increase Text Size"
-            class="px-2 h-full hover:bg-amber-600/10 text-[11px] font-bold leg-text-body cursor-pointer">A+</button>
+            class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-[4px] border text-[10.5px] cursor-pointer">A+</button>
         </div>
       </div>
     </div>
 
-    <div class="leg-tier-2 w-full border-b">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3.5 sm:py-4 flex flex-col md:flex-row items-center justify-between gap-2.5">
-        <div class="hidden md:flex items-center gap-3 w-1/4">
-          <div class="w-12 h-12 rounded-xl bg-[#0B3066] text-amber-400 flex items-center justify-center shadow-sm shrink-0 border-2 border-[#c88a2b]/65 overflow-hidden">
-            <img src="favicon-192.png" alt="School Emblem"
-              onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
-              class="w-full h-full object-contain bg-[#fffdf9] p-0.5" />
-            <svg style="display:none" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+    <div class="masthead leg-tier-2 w-full">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex items-center justify-between gap-2.5 sm:gap-4">
+        <a href="index.html" class="flex items-center gap-3 shrink-0 md:w-1/4" aria-label="S.S. +2 High School, Gola Home">
+          <div class="vm-niche vm-niche--emblem">
+            <img src="favicon-192.png" alt="S.S. +2 High School, Gola Emblem"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+            <svg style="display:none;color:#0B3066" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 9l10 6 10-6-10-6z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/>
             </svg>
           </div>
-          <div class="leading-tight">
-            <div class="text-[11px] font-bold uppercase tracking-wider leg-text-muted">State Subsidized</div>
-            <div class="text-sm font-extrabold leg-text-primary">Department of<br/>School Education</div>
+          <div class="hidden md:block leading-tight">
+            <div class="text-[11px] uppercase tracking-wider leg-text-muted">State Subsidized</div>
+            <div class="text-sm font-semibold leg-text-primary">Department of<br/>School Education</div>
+          </div>
+        </a>
+
+        <div class="text-left md:text-center flex-1 min-w-0">
+          <div class="vm-estd">ESTD. 1940 • UDISE 20240701206</div>
+          <h1 class="mt-0.5 sm:mt-1.5 tracking-tight truncate">S.S. +2 High School, Gola</h1>
+          <div class="text-[11px] sm:text-sm leg-text-body leading-snug truncate">
+            Gola, Ramgarh (829110) • JAC Class 1 to 12 (Sci, Arts &amp; Com)
           </div>
         </div>
 
-        <div class="text-center flex-1">
-          <div class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.14em] t-gold">
-            Established 1940 • UDISE Code: 20240701206
-          </div>
-          <h1 class="text-xl sm:text-3xl font-extrabold leg-text-primary tracking-tight leading-tight mt-0.5">
-            S.S. +2 High School, Gola
-          </h1>
-          <div class="text-[11px] sm:text-sm font-semibold leg-text-body mt-0.5">
-            Ramgarh, Jharkhand (829110) — Class 1 to 12 (Science, Arts &amp; Commerce)
-          </div>
-        </div>
-
-        <div class="hidden md:flex items-center justify-end gap-2.5 w-1/4">
+        <div class="hidden md:flex items-center justify-end gap-3 w-1/4 shrink-0">
           <div class="text-right leading-tight">
-            <div class="text-xs font-extrabold t-gold">JAC Ranchi Affiliated</div>
-            <div class="text-[11px] font-semibold leg-text-muted">Jharkhand Academic Council</div>
-            <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#0B3066] text-amber-200 border border-[#c88a2b]/50 text-[9px] font-bold tracking-wider uppercase">
-              Excellence Since 1940
-            </span>
+            <div class="text-xs font-semibold t-gold">JAC Ranchi Affiliated</div>
+            <div class="text-[11px] leg-text-muted">Jharkhand Academic Council</div>
+            <div class="text-[10px] uppercase tracking-wider leg-text-muted mt-0.5">Excellence Since 1940</div>
+          </div>
+          <div class="vm-seal" aria-label="JAC Ranchi Affiliated Since 1940">
+            <span>JAC<br/>1940</span>
           </div>
         </div>
       </div>
     </div>
+
+    <div class="vm-arch-line" aria-hidden="true"></div>
   `;
 
-  // 2) STICKY NAVIGATION BAR (Direct child of <body> — sticks cleanly at top: 0!)
   const desktopNavButtons = NAV_ITEMS.map(
-    (item, idx) => `
+    (item) => `
       <button type="button" data-leg-nav="${item.key}"
-        class="leg-nav-item shrink-0 px-3 py-2 my-1.5 font-bold cursor-pointer ${
-          idx === 0 ? "leg-nav-active" : ""
+        class="leg-nav-item vm-nav__link shrink-0 cursor-pointer ${
+          item.key === activePage ? "leg-nav-active is-active" : ""
         }">
         ${item.label}
       </button>
     `
   ).join("");
 
+  const activeNavObj = NAV_ITEMS.find((i) => i.key === activePage) || NAV_ITEMS[0];
+
   const stickyNav = document.createElement("nav");
   stickyNav.id = "legacy-sticky-nav";
   stickyNav.setAttribute("aria-label", "Main Navigation");
-  stickyNav.className = "leg-tier-3 w-full";
+  stickyNav.className = "vm-nav w-full";
   stickyNav.innerHTML = `
     <div class="max-w-7xl mx-auto px-3 sm:px-6">
-      <div class="flex md:hidden items-center justify-between h-12 gap-2">
+      <div class="flex md:hidden items-center justify-between h-[48px] gap-2">
         <button id="legacy-mobile-menu-btn" type="button" aria-label="Open Navigation Menu"
-          class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--leg-surface)] border leg-border leg-text-primary text-xs font-extrabold shadow-xs active:scale-95 transition-transform cursor-pointer">
-          <svg class="w-5 h-5 t-gold" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          class="flex items-center gap-2 px-3 py-1 text-xs font-semibold cursor-pointer">
+          <svg class="w-4 h-4" style="color:var(--vm-brass-300)" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
           </svg>
           <span>Menu</span>
-          <span class="opacity-30">|</span>
-          <span id="legacy-mobile-active-lbl" class="t-gold truncate max-w-[110px]">Home</span>
+          <span class="opacity-40">|</span>
+          <span id="legacy-mobile-active-lbl" style="color:var(--vm-brass-300)" class="truncate max-w-[125px]">${escapeSafe(activeNavObj.label.split(" (")[0])}</span>
         </button>
 
         <button id="legacy-mobile-auth-btn" type="button"
-          class="px-3.5 py-2 rounded-lg bg-[#0B3066] hover:bg-[#14438a] text-white border border-[#c88a2b]/40 text-xs font-bold shadow-xs active:scale-95 transition-transform cursor-pointer shrink-0">
-          Sign In / Register
+          class="vm-btn--brass px-3.5 py-1 text-xs cursor-pointer shrink-0">
+          Sign In
         </button>
       </div>
 
-      <div class="hidden md:flex items-center justify-center gap-1 text-[12.5px] font-bold overflow-x-auto no-scrollbar">
+      <div class="hidden md:flex items-center justify-center gap-0.5 overflow-x-auto no-scrollbar">
         ${desktopNavButtons}
         <button type="button" id="legacy-nav-auth-btn"
-          class="shrink-0 ml-2.5 my-1.5 px-3.5 py-2 rounded-lg bg-[#0B3066] hover:bg-[#14438a] text-white border border-[#c88a2b]/45 text-xs font-bold transition-colors cursor-pointer">
+          class="vm-btn--brass shrink-0 ml-3 my-1.5 px-4 py-1.5 text-xs cursor-pointer">
           Sign In / Register
         </button>
       </div>
     </div>
   `;
 
-  // 3) CONTINUOUS LIVE NEWS MARQUEE BAR
   const marqueeBar = document.createElement("div");
   marqueeBar.id = "legacy-marquee-bar";
-  marqueeBar.className = "w-full leg-marquee-surface text-white";
+  marqueeBar.className = "vm-news w-full";
   marqueeBar.innerHTML = `
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-11 flex items-center">
-      <div class="pr-3 sm:pr-5 mr-3 sm:mr-5 border-r border-amber-200/25 shrink-0 flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-[#f2be5c] animate-pulse"></span>
-        <span class="text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-amber-100">
-          LATEST NEWS
-        </span>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-9 sm:h-10 flex items-center">
+      <div class="vm-news__label shrink-0 mr-2.5 sm:mr-3">
+        <span class="vm-news__dot" aria-hidden="true"></span>
+        <span>LATEST</span>
       </div>
 
       <div class="legacy-marquee-viewport flex-1 min-w-0">
-        <div id="legacy-marquee-track" class="legacy-marquee-track text-xs sm:text-[13px] font-medium text-amber-50/95">
-          <span class="px-6">Loading latest official announcements from S.S. +2 High School, Gola...</span>
+        <div id="legacy-marquee-track" class="legacy-marquee-track vm-news__track">
+          <span class="px-6">Loading official announcements from S.S. +2 High School, Gola...</span>
         </div>
       </div>
     </div>
   `;
 
-  // Clean deterministic DOM order: Header -> Sticky Nav -> Marquee -> Existing Page
   document.body.prepend(header);
   header.after(stickyNav);
   stickyNav.after(marqueeBar);
@@ -412,12 +422,12 @@ function mountLegacyHeader() {
   window.addEventListener(
     "scroll",
     () => {
-      stickyNav.classList.toggle("is-stuck", window.scrollY > 110);
+      stickyNav.classList.toggle("is-stuck", window.scrollY > 90);
     },
     { passive: true }
   );
 
-  mountMobileDrawer();
+  mountMobileDrawer(activePage);
 
   stickyNav.querySelectorAll(".leg-nav-item").forEach((btn) => {
     btn.addEventListener("click", () => handleNavSelection(btn.getAttribute("data-leg-nav")));
@@ -447,71 +457,70 @@ function mountLegacyHeader() {
   document.getElementById("legacy-mobile-auth-btn").addEventListener("click", openAuth);
 }
 
-function mountMobileDrawer() {
+function mountMobileDrawer(activePage) {
   if (document.getElementById("legacy-mobile-drawer")) return;
 
   const drawer = document.createElement("div");
   drawer.id = "legacy-mobile-drawer";
-  drawer.className = "fixed inset-0 z-[9994] bg-black/60 backdrop-blur-xs hidden";
+  drawer.className = "fixed inset-0 z-[9994] vm-drawer__scrim hidden";
 
   const drawerLinks = NAV_ITEMS.map(
-    (item, idx) => `
+    (item) => `
       <button type="button" data-drawer-nav="${item.key}"
-        class="leg-drawer-item w-full text-left px-4 py-3 rounded-xl flex items-center justify-between text-sm font-bold transition-colors cursor-pointer ${
-          idx === 0 ? "bg-[#0B3066] text-white" : "leg-text-primary hover:bg-amber-600/10"
+        class="leg-drawer-item vm-drawer__link w-full text-left px-4 py-3 flex items-center justify-between cursor-pointer ${
+          item.key === activePage ? "is-active" : ""
         }">
-        <span class="flex items-center gap-3">
-          <span class="text-base">${item.icon}</span>
-          <span>${item.label}</span>
-        </span>
-        <span class="text-xs opacity-60">›</span>
+        <span>${item.label}</span>
+        <span class="text-sm opacity-60" aria-hidden="true">›</span>
       </button>
     `
   ).join("");
 
   drawer.innerHTML = `
-    <div class="mobile-drawer-panel w-[82%] max-w-[320px] h-full bg-[var(--leg-surface)] leg-text-primary shadow-2xl flex flex-col justify-between overflow-y-auto border-r leg-border">
+    <div class="mobile-drawer-panel vm-drawer h-full shadow-2xl flex flex-col justify-between overflow-y-auto">
       <div>
-        <div class="px-5 py-4 leg-marquee-surface text-white flex items-center justify-between">
-          <div>
-            <div class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Official Portal</div>
-            <div class="text-base font-extrabold leading-tight">S.S. +2 High School</div>
-            <div class="text-[11px] text-amber-100/80">Gola, Ramgarh • Estd. 1940</div>
+        <div class="vm-drawer__head px-5 py-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="vm-niche vm-niche--emblem" style="width:40px;height:48px">
+              <img src="favicon-192.png" alt="School Emblem" onerror="this.style.display='none'" />
+            </div>
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-widest" style="color:var(--vm-brass-300)">Official Portal • Est. 1940</div>
+              <div class="text-base font-semibold leading-tight truncate">S.S. +2 High School</div>
+              <div class="text-[11px] italic mt-0.5" style="color:var(--vm-brass-300)">Sa Vidya Ya Vimuktaye</div>
+            </div>
           </div>
           <button id="legacy-drawer-close" type="button" aria-label="Close Menu"
-            class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold cursor-pointer">
+            class="w-9 h-9 rounded-[10px] border border-white/25 hover:bg-white/10 text-white flex items-center justify-center font-semibold shrink-0 cursor-pointer">
             ✕
           </button>
         </div>
+        <div class="vm-arch-line" aria-hidden="true"></div>
 
-        <div class="p-3 space-y-1">
+        <div class="px-3 py-2">
           ${drawerLinks}
 
-          <!-- DIRECT DEVELOPER EMAIL CONTACT -->
           <a href="mailto:poddarpiyush6@gmail.com?subject=S.S.%20%2B2%20High%20School%20Gola%20Portal%20Inquiry"
-            class="mt-2 w-full text-left px-4 py-3 rounded-xl flex items-center justify-between text-sm font-bold border border-[#c88a2b]/45 bg-[#c88a2b]/10 t-gold hover:bg-[#c88a2b]/20 transition-colors">
-            <span class="flex items-center gap-3 min-w-0">
-              <span class="text-base shrink-0">✉️</span>
-              <span class="min-w-0">
-                <span class="block leading-tight">Contact Developer</span>
-                <span class="block text-[10px] font-mono opacity-80 truncate">poddarpiyush6@gmail.com</span>
-              </span>
+            class="mt-3 w-full text-left px-4 py-3 rounded-[4px] flex items-center justify-between text-sm border leg-border bg-[var(--vm-recess)] t-gold transition-colors">
+            <span class="min-w-0">
+              <span class="block font-semibold leading-tight">Contact Developer</span>
+              <span class="block text-[11px] font-mono opacity-80 truncate">poddarpiyush6@gmail.com</span>
             </span>
             <span class="text-xs opacity-70 shrink-0">↗</span>
           </a>
         </div>
       </div>
 
-      <div class="p-4 border-t leg-border bg-[var(--leg-surface-alt)] space-y-2.5">
+      <div class="p-4 border-t leg-border bg-[var(--vm-recess)] space-y-2.5">
         <button id="legacy-drawer-theme-btn" type="button"
-          class="w-full py-2.5 rounded-xl border leg-border bg-[var(--leg-surface)] leg-text-primary text-xs font-bold cursor-pointer">
-          <span id="legacy-drawer-theme-lbl">🌙 Switch to Night Mode</span>
+          class="w-full min-h-[42px] py-2 rounded-[10px] border leg-border bg-[var(--vm-surface)] leg-text-primary text-xs font-semibold cursor-pointer">
+          <span id="legacy-drawer-theme-lbl">Switch to Day Mode</span>
         </button>
         <button id="legacy-drawer-auth-btn" type="button"
-          class="w-full py-3 rounded-xl auth-btn-gradient text-white text-xs font-extrabold uppercase tracking-wider shadow cursor-pointer">
+          class="w-full min-h-[44px] py-2.5 vm-btn--brass text-xs uppercase tracking-wider cursor-pointer">
           Portal Sign In / Register
         </button>
-        <div class="text-center text-[10px] font-semibold leg-text-muted">
+        <div class="text-center text-[11px] leg-text-muted">
           UDISE: 20240701206 • JAC Ranchi Affiliated
         </div>
       </div>
@@ -549,106 +558,101 @@ function closeMobileDrawer() {
 }
 
 // ============================================================================
-// 4. BULLETPROOF VIEW, GALLERY & QUESTION BANK ROUTING (ZERO OVERLAP)
+// 4. MPA-SMART ROUTING (SEAMLESS MULTI-PAGE + LEGACY FALLBACK)
 // ============================================================================
-function setMapVisibility(show) {
-  const mapSec = document.getElementById("school-campus-map-section");
-  if (mapSec) mapSec.classList.toggle("hidden", !show);
-}
+function navigateToPage(targetKey, hash = "") {
+  const current = getCurrentPageKey();
+  const route = PAGE_ROUTES[targetKey];
+  if (!route) return false;
 
-function hideExtraViews() {
-  ["view-gallery", "view-papers"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.classList.add("hidden");
-  });
-}
-
-function activateCleanGalleryView() {
-  ["view-home", "view-guru-stambh", "view-gaurav-stambh", "view-papers"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.classList.add("hidden");
-  });
-  setMapVisibility(false);
-
-  const gal = document.getElementById("view-gallery");
-  if (gal) gal.classList.remove("hidden");
-
-  setActiveNavTab("gallery");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function wrapSwitchViewForGallery() {
-  if (typeof window.switchView === "function" && !window.switchView.__legWrapped) {
-    const origSwitch = window.switchView;
-    const wrapped = function (viewName) {
-      if (viewName === "gallery") {
-        activateCleanGalleryView();
-        return;
-      }
-      if (viewName === "papers" && typeof window.openQuestionBankPage === "function") {
-        setActiveNavTab("papers");
-        window.openQuestionBankPage();
-        return;
-      }
-      hideExtraViews();
-      origSwitch(viewName);
-      setMapVisibility(viewName === "home");
-      if (["home", "guru-stambh", "gaurav-stambh"].includes(viewName)) {
-        setActiveNavTab(viewName);
-      }
-    };
-    wrapped.__legWrapped = true;
-    window.switchView = wrapped;
+  if (current !== targetKey) {
+    window.location.href = route + hash;
+    return true;
   }
 
-  if (typeof window.openCampusGalleryPage === "function" && !window.openCampusGalleryPage.__legWrapped) {
-    const origOpenGallery = window.openCampusGalleryPage;
+  if (hash) {
+    const el = document.querySelector(hash);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  return true;
+}
+
+function installMPASmartWrappers() {
+  const currentPage = getCurrentPageKey();
+
+  // Wrap window.switchView so any legacy onclick="switchView('guru-stambh')" works across all pages!
+  if (!window.__legMPASwitchInstalled) {
+    const origSwitch = typeof window.switchView === "function" ? window.switchView : null;
+    window.switchView = function (viewName) {
+      if (PAGE_ROUTES[viewName]) {
+        const localEl = document.getElementById(`view-${viewName}`);
+        if (currentPage === viewName && localEl) {
+          localEl.classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        if (currentPage !== viewName) {
+          navigateToPage(viewName);
+          return;
+        }
+      }
+      if (origSwitch) origSwitch(viewName);
+    };
+    window.__legMPASwitchInstalled = true;
+  }
+
+  // If on non-gallery page, route openCampusGalleryPage() to standalone gallery.html
+  if (typeof window.openCampusGalleryPage === "function" && !window.openCampusGalleryPage.__legMPAWrapped) {
+    const origGallery = window.openCampusGalleryPage;
     const wrappedGallery = function (...args) {
-      const res = origOpenGallery.apply(this, args);
-      activateCleanGalleryView();
-      setTimeout(activateCleanGalleryView, 40);
+      if (getCurrentPageKey() !== "gallery") {
+        window.location.href = PAGE_ROUTES.gallery;
+        return;
+      }
+      const res = origGallery.apply(this, args);
+      const gal = document.getElementById("view-gallery");
+      if (gal) gal.classList.remove("hidden");
       return res;
     };
-    wrappedGallery.__legWrapped = true;
+    wrappedGallery.__legMPAWrapped = true;
     window.openCampusGalleryPage = wrappedGallery;
+  }
+
+  // If on non-papers page, route openQuestionBankPage() to standalone question-bank.html
+  if (typeof window.openQuestionBankPage === "function" && !window.openQuestionBankPage.__legMPAWrapped) {
+    const origPapers = window.openQuestionBankPage;
+    const wrappedPapers = function (...args) {
+      if (getCurrentPageKey() !== "papers") {
+        window.location.href = PAGE_ROUTES.papers;
+        return;
+      }
+      const res = origPapers.apply(this, args);
+      const pv = document.getElementById("view-papers");
+      if (pv) pv.classList.remove("hidden");
+      return res;
+    };
+    wrappedPapers.__legMPAWrapped = true;
+    window.openQuestionBankPage = wrappedPapers;
   }
 }
 
 function handleNavSelection(target) {
-  wrapSwitchViewForGallery();
-  setActiveNavTab(target);
-
-  if (target === "gallery") {
-    if (typeof window.openCampusGalleryPage === "function") {
-      window.openCampusGalleryPage();
-    } else {
-      activateCleanGalleryView();
-    }
-    return;
-  }
-
-  if (target === "papers") {
-    if (typeof window.openQuestionBankPage === "function") {
-      window.openQuestionBankPage();
-    }
-    return;
-  }
-
-  hideExtraViews();
-
-  if (target === "home" || target === "guru-stambh" || target === "gaurav-stambh") {
-    if (typeof window.switchView === "function") window.switchView(target);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } else if (target === "schemes") {
-    if (typeof window.switchView === "function") window.switchView("home");
-    setTimeout(() => {
-      const el = document.getElementById("schemes-grid");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 100);
-  } else if (target === "academics") {
+  if (target === "academics") {
     openInfoModal("academics");
-  } else if (target === "student-corner") {
+    return;
+  }
+  if (target === "student-corner") {
     openInfoModal("student-corner");
+    return;
+  }
+  if (target === "schemes") {
+    navigateToPage("home", "#schemes-section");
+    return;
+  }
+  if (PAGE_ROUTES[target]) {
+    navigateToPage(target);
   }
 }
 
@@ -660,13 +664,12 @@ function setActiveNavTab(activeKey) {
   document.querySelectorAll(".leg-nav-item").forEach((btn) => {
     const isAct = btn.getAttribute("data-leg-nav") === activeKey;
     btn.classList.toggle("leg-nav-active", isAct);
+    btn.classList.toggle("is-active", isAct);
   });
 
   document.querySelectorAll(".leg-drawer-item").forEach((btn) => {
     const isAct = btn.getAttribute("data-drawer-nav") === activeKey;
-    btn.className = isAct
-      ? "leg-drawer-item w-full text-left px-4 py-3 rounded-xl flex items-center justify-between text-sm font-bold transition-colors cursor-pointer bg-[#0B3066] text-white"
-      : "leg-drawer-item w-full text-left px-4 py-3 rounded-xl flex items-center justify-between text-sm font-bold transition-colors cursor-pointer leg-text-primary hover:bg-amber-600/10";
+    btn.classList.toggle("is-active", isAct);
   });
 }
 
@@ -678,21 +681,55 @@ function updateAuthHeaderButton() {
 
   if (isPublicPortalUser()) {
     const name = (currentUserProfile.fullName || "User").split(" ")[0];
-    if (navBtn) navBtn.textContent = `👤 ${name}`;
-    if (mobBtn) mobBtn.textContent = `👤 ${name}`;
+    if (navBtn) navBtn.textContent = `Account (${name})`;
+    if (mobBtn) mobBtn.textContent = name;
     if (drwBtn) drwBtn.textContent = `Open Account (${name})`;
     if (topLbl) topLbl.textContent = name;
   } else {
     if (navBtn) navBtn.textContent = "Sign In / Register";
-    if (mobBtn) mobBtn.textContent = "Sign In / Register";
+    if (mobBtn) mobBtn.textContent = "Sign In";
     if (drwBtn) drwBtn.textContent = "Portal Sign In / Register";
     if (topLbl) topLbl.textContent = "Portal Login";
   }
 }
 
 // ============================================================================
-// 5. CONTINUOUS LIVE NEWS MARQUEE
+// 5. LIVE NEWS MARQUEE + 5-MINUTE SESSION CACHE (QUOTA SHIELD)
 // ============================================================================
+function readCachedNotices() {
+  try {
+    const raw = sessionStorage.getItem(NOTICE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.data) && Date.now() - parsed.ts < NOTICE_CACHE_TTL_MS) {
+      return parsed.data;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function writeCachedNotices(notices) {
+  try {
+    // Strip heavy base64 images from marquee session cache to stay well under storage quota
+    const lean = notices.slice(0, 12).map((n) => ({
+      id: n.id || "",
+      date: n.date || "",
+      tagEn: n.tagEn || "",
+      tagHi: n.tagHi || "",
+      titleEn: n.titleEn || "",
+      titleHi: n.titleHi || "",
+      descEn: n.descEn || "",
+      descHi: n.descHi || "",
+      attachmentUrl: n.attachmentUrl || "",
+      pdfUrl: n.pdfUrl || "",
+      videoUrl: n.videoUrl || "",
+      authorName: n.authorName || "",
+      isNew: Boolean(n.isNew)
+    }));
+    sessionStorage.setItem(NOTICE_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: lean }));
+  } catch (e) {}
+}
+
 function renderLegacyMarquee(notices) {
   const track = document.getElementById("legacy-marquee-track");
   if (!track || !Array.isArray(notices) || notices.length === 0) return;
@@ -702,11 +739,9 @@ function renderLegacyMarquee(notices) {
     notices
       .map((n, idx) => {
         const title = escapeSafe(n.titleEn || n.titleHi || "Official School Announcement");
-        const date = n.date ? `<span class="text-amber-300 font-semibold ml-1.5">[${escapeSafe(n.date)}]</span>` : "";
-        const badge = n.isNew
-          ? `<span class="px-1.5 py-0.5 mr-2 rounded bg-[#eab354] text-[#1a120b] text-[9px] font-extrabold uppercase tracking-wider">NEW</span>`
-          : "";
-        return `<button type="button" data-marquee-idx="${idx}" class="legacy-marquee-item inline-flex items-center hover:text-amber-300 transition-colors cursor-pointer mx-6 focus:outline-none">${badge}<span>${title}</span>${date}</button><span class="text-amber-200/35 select-none">•</span>`;
+        const date = n.date ? `<span class="t-gold font-semibold ml-1.5">[${escapeSafe(n.date)}]</span>` : "";
+        const badge = n.isNew ? `<span class="vm-chip vm-chip--urgent mr-2">NEW</span>` : "";
+        return `<button type="button" data-marquee-idx="${idx}" class="legacy-marquee-item inline-flex items-center cursor-pointer mx-3 focus:outline-none">${badge}<span>${title}</span>${date}</button><span class="vm-news__sep" aria-hidden="true"></span>`;
       })
       .join("");
 
@@ -725,7 +760,15 @@ function renderLegacyMarquee(notices) {
   });
 }
 
-async function syncMarqueeNotices() {
+async function syncMarqueeNotices(forceFresh = false) {
+  if (!forceFresh) {
+    const cached = readCachedNotices();
+    if (cached && cached.length > 0) {
+      renderLegacyMarquee(cached);
+      return;
+    }
+  }
+
   const cfg = window.SCHOOL_MASTER_CONFIG;
   if (cfg && Array.isArray(cfg.defaultNotices) && liveNoticesList.length === 0) {
     renderLegacyMarquee(cfg.defaultNotices);
@@ -735,6 +778,7 @@ async function syncMarqueeNotices() {
     try {
       const live = await window.BackendService.fetchNotices();
       if (Array.isArray(live) && live.length > 0) {
+        writeCachedNotices(live);
         renderLegacyMarquee(live);
         return;
       }
@@ -746,7 +790,9 @@ async function syncMarqueeNotices() {
       const q = query(collection(fbDb, "notices"), orderBy("createdAt", "desc"));
       const snap = await getDocs(q);
       if (!snap.empty) {
-        renderLegacyMarquee(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        writeCachedNotices(list);
+        renderLegacyMarquee(list);
       }
     } catch (e) {}
   }
@@ -770,22 +816,22 @@ function ensureAdaptiveModal() {
 
   modal = document.createElement("div");
   modal.id = "legacy-info-modal";
-  modal.className = "fixed inset-0 z-[9998] bg-black/65 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5 overflow-y-auto";
+  modal.className = "fixed inset-0 z-[9998] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto";
   modal.innerHTML = `
-    <div class="w-full max-w-2xl rounded-2xl bg-[var(--leg-surface)] border leg-border leg-text-primary shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col auth-sheet-animate">
-      <div class="px-5 py-4 leg-marquee-surface text-white flex items-center justify-between gap-3">
+    <div class="w-full max-w-2xl vm-plaque--plain shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col auth-sheet-animate">
+      <div class="px-5 py-4 vm-notice-board__head flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <span id="lim-badge" class="inline-block px-2 py-0.5 rounded bg-[#eab354] text-[#1a120b] text-[10px] font-extrabold uppercase tracking-wider mb-1">
+          <span id="lim-badge" class="inline-block text-[10px] uppercase tracking-widest mb-1" style="color:var(--vm-brass-300)">
             OFFICIAL NOTICE
           </span>
-          <h3 id="lim-title" class="text-sm sm:text-base font-extrabold truncate"></h3>
+          <h3 id="lim-title" class="text-base sm:text-lg font-semibold truncate" style="color:var(--vm-on-navy)"></h3>
         </div>
         <button id="lim-close" type="button" aria-label="Close"
-          class="shrink-0 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">
+          class="shrink-0 px-3 py-1.5 rounded-[10px] border border-white/25 hover:bg-white/10 text-white text-xs font-semibold cursor-pointer">
           ✕ Close
         </button>
       </div>
-      <div id="lim-body" class="p-5 overflow-y-auto space-y-4 text-sm leg-text-body leading-relaxed"></div>
+      <div id="lim-body" class="p-5 overflow-y-auto space-y-4 text-sm leg-text-body leading-relaxed bg-[var(--vm-surface)]"></div>
     </div>
   `;
   document.body.appendChild(modal);
@@ -814,7 +860,7 @@ function openNoticeViewerModal(notice) {
   let mediaHTML = "";
   if (imgSrc) {
     mediaHTML += `
-      <div class="rounded-xl overflow-hidden border leg-border bg-[var(--leg-surface-alt)]">
+      <div class="vm-frame">
         <img src="${escapeSafe(imgSrc)}" alt="Notice Attachment" class="w-full max-h-[380px] object-contain mx-auto" />
       </div>
     `;
@@ -823,50 +869,46 @@ function openNoticeViewerModal(notice) {
     mediaHTML += `
       <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold t-gold">Attached PDF Document</span>
+          <span class="text-xs font-semibold t-gold">Attached PDF Document</span>
           <a href="${escapeSafe(notice.attachmentUrl || notice.pdfUrl)}" target="_blank" rel="noopener noreferrer"
-            class="px-3 py-1 rounded-lg bg-[#0B3066] text-white text-xs font-bold">
+            class="px-3.5 py-1.5 rounded-[10px] vm-btn--brass text-xs">
             Open in Drive / Download ↗
           </a>
         </div>
-        <iframe src="${escapeSafe(driveEmbed)}" class="w-full h-[380px] rounded-xl border leg-border bg-white" allow="autoplay"></iframe>
+        <iframe src="${escapeSafe(driveEmbed)}" class="w-full h-[380px] rounded-[4px] border leg-border bg-white" allow="autoplay"></iframe>
       </div>
     `;
   } else if (ytEmbed) {
     mediaHTML += `
-      <div class="aspect-video w-full rounded-xl overflow-hidden border leg-border bg-black">
+      <div class="aspect-video w-full rounded-[4px] overflow-hidden border leg-border bg-black">
         <iframe src="${escapeSafe(ytEmbed)}" class="w-full h-full" allowfullscreen></iframe>
       </div>
     `;
   } else if (notice.attachmentUrl) {
     mediaHTML += `
       <a href="${escapeSafe(notice.attachmentUrl)}" target="_blank" rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B3066] text-white text-xs font-bold">
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] vm-btn--brass text-xs">
         Open Attached Link ↗
       </a>
     `;
   }
 
   document.getElementById("lim-body").innerHTML = `
-    <div class="p-4 rounded-xl bg-[var(--leg-surface-alt)] border leg-border leg-text-primary whitespace-pre-line">
+    <div class="p-4 rounded-[4px] bg-[var(--vm-recess)] border leg-border leg-text-primary whitespace-pre-line">
       ${escapeSafe(desc)}
     </div>
     ${mediaHTML}
     <div class="pt-3 border-t leg-border flex items-center justify-between text-xs leg-text-muted">
       <span>S.S. +2 High School, Gola • UDISE: 20240701206</span>
-      <button type="button" id="lim-jump-notices" class="t-gold font-bold hover:underline cursor-pointer">
-        View Full Notice Board →
+      <button type="button" id="lim-jump-notices" class="t-gold font-semibold underline underline-offset-4 cursor-pointer">
+        View Notice Board →
       </button>
     </div>
   `;
 
   document.getElementById("lim-jump-notices").addEventListener("click", () => {
     closeAdaptiveModal();
-    if (typeof window.switchView === "function") window.switchView("home");
-    setTimeout(() => {
-      const box = document.getElementById("notices-container");
-      if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 100);
+    navigateToPage("home", "#notices-section");
   });
 
   modal.classList.remove("hidden");
@@ -883,25 +925,25 @@ function openInfoModal(type) {
     badge.textContent = "JAC RANCHI • CLASS 1 TO 12";
     title.textContent = "Academics & Official Syllabus Hub";
     body.innerHTML = `
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div class="p-4 rounded-xl bg-[var(--leg-surface-alt)] border leg-border space-y-1.5">
-          <div class="font-extrabold t-gold">Primary &amp; Upper Primary (Class 1–8)</div>
-          <p>JCERT Jharkhand curriculum, FLN literacy, ICT introduction, and continuous assessment.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div class="p-4 rounded-[4px] bg-[var(--vm-recess)] border leg-border space-y-1">
+          <div class="font-semibold t-gold">Primary &amp; Upper Primary (Class 1–8)</div>
+          <p class="text-xs leg-text-body">JCERT Jharkhand curriculum, FLN literacy, ICT introduction, and continuous assessment.</p>
         </div>
-        <div class="p-4 rounded-xl bg-[var(--leg-surface-alt)] border leg-border space-y-1.5">
-          <div class="font-extrabold t-gold">Secondary Matric (Class 9–10)</div>
-          <p>JAC Ranchi Matriculation syllabus, Science practicals, Vocational IT lab, and board model sets.</p>
+        <div class="p-4 rounded-[4px] bg-[var(--vm-recess)] border leg-border space-y-1">
+          <div class="font-semibold t-gold">Secondary Matric (Class 9–10)</div>
+          <p class="text-xs leg-text-body">JAC Ranchi Matriculation syllabus, Science practicals, Vocational IT lab, and board model sets.</p>
         </div>
-        <div class="p-4 rounded-xl bg-[var(--leg-surface-alt)] border leg-border space-y-1.5 sm:col-span-2">
-          <div class="font-extrabold t-gold">+2 Intermediate (Class 11–12)</div>
-          <p><strong>Science (PCM / PCB)</strong>, <strong>Arts</strong>, and <strong>Commerce</strong> streams under JAC Ranchi with dedicated Physics, Chemistry &amp; Biology laboratories.</p>
+        <div class="p-4 rounded-[4px] bg-[var(--vm-recess)] border leg-border space-y-1 sm:col-span-2">
+          <div class="font-semibold t-gold">+2 Intermediate (Class 11–12)</div>
+          <p class="text-xs leg-text-body"><strong>Science (PCM / PCB)</strong>, <strong>Arts</strong>, and <strong>Commerce</strong> streams under JAC Ranchi with dedicated Physics, Chemistry &amp; Biology laboratories.</p>
         </div>
       </div>
-      <div class="flex flex-wrap gap-2 pt-2">
+      <div class="flex flex-wrap gap-2.5 pt-2">
         <a href="https://jac.jharkhand.gov.in/" target="_blank" rel="noopener noreferrer"
-          class="px-4 py-2 rounded-xl bg-[#0B3066] text-white text-xs font-bold">JAC Official Portal ↗</a>
+          class="px-4 py-2 rounded-[10px] bg-[var(--vm-navy-700)] text-[var(--vm-on-navy)] text-xs font-semibold">JAC Official Portal ↗</a>
         <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener noreferrer"
-          class="px-4 py-2 rounded-xl bg-[#eab354] text-[#1a120b] text-xs font-extrabold">Download NCERT Books ↗</a>
+          class="px-4 py-2 rounded-[10px] vm-btn--brass text-xs">Download NCERT Books ↗</a>
       </div>
     `;
   } else {
@@ -909,22 +951,22 @@ function openInfoModal(type) {
     title.textContent = "Student Corner & Quick Access";
     body.innerHTML = `
       <div class="space-y-3 text-xs">
-        <div class="p-4 rounded-xl bg-[var(--leg-surface-alt)] border leg-border space-y-1">
-          <div class="font-extrabold leg-text-primary">Student &amp; Teacher Command Portal</div>
-          <p>Sign in to view class-targeted notices, practice question papers, JAC syllabus links, and message verified faculty directly.</p>
+        <div class="p-4 rounded-[4px] bg-[var(--vm-recess)] border leg-border space-y-1.5">
+          <div class="text-sm font-semibold leg-text-primary">Student &amp; Teacher Command Portal</div>
+          <p class="leg-text-body">Sign in to view class-targeted notices, practice question papers, JAC syllabus links, and message verified faculty directly.</p>
           <button type="button" id="lim-open-portal-auth"
-            class="mt-2 px-4 py-2 rounded-xl bg-[#0B3066] text-white font-bold cursor-pointer">
+            class="mt-2 px-4 py-2 rounded-[10px] vm-btn--brass text-xs cursor-pointer">
             Open Portal Sign In →
           </button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <a href="https://www.jacresults.com/" target="_blank" rel="noopener noreferrer"
-            class="p-3.5 rounded-xl border leg-border hover:border-[#c88a2b] font-bold leg-text-primary flex items-center justify-between transition-colors">
-            <span>🏆 JAC Board Results</span><span>↗</span>
+            class="p-3.5 rounded-[4px] border leg-border hover:border-[var(--vm-brass-500)] font-semibold leg-text-primary flex items-center justify-between transition-colors">
+            <span>JAC Board Results</span><span class="t-gold">↗</span>
           </a>
           <a href="https://ekalyan.cgg.gov.in/" target="_blank" rel="noopener noreferrer"
-            class="p-3.5 rounded-xl border leg-border hover:border-[#c88a2b] font-bold leg-text-primary flex items-center justify-between transition-colors">
-            <span>🎓 e-Kalyan Scholarship</span><span>↗</span>
+            class="p-3.5 rounded-[4px] border leg-border hover:border-[var(--vm-brass-500)] font-semibold leg-text-primary flex items-center justify-between transition-colors">
+            <span>e-Kalyan Scholarship</span><span class="t-gold">↗</span>
           </a>
         </div>
       </div>
@@ -945,12 +987,12 @@ function openInfoModal(type) {
 function openPortalSearchModal() {
   const modal = ensureAdaptiveModal();
   document.getElementById("lim-badge").textContent = "QUICK PORTAL SEARCH • CTRL + K";
-  document.getElementById("lim-title").textContent = "Search Notices, Papers, Faculty & Sections";
+  document.getElementById("lim-title").textContent = "Search Notices, Papers, Faculty & Pages";
 
   const body = document.getElementById("lim-body");
   body.innerHTML = `
     <input id="lim-search-input" type="search" placeholder="Type e.g. Question Bank, e-Kalyan, JAC, Gallery, Faculty..."
-      class="w-full px-4 py-3 rounded-xl sacred-input text-sm" />
+      class="w-full px-4 py-2.5 sacred-input text-sm" />
     <div id="lim-search-results" class="space-y-2 max-h-[340px] overflow-y-auto"></div>
   `;
 
@@ -958,12 +1000,12 @@ function openPortalSearchModal() {
   const resultsBox = document.getElementById("lim-search-results");
 
   const quickNavEntries = [
-    { type: "nav", key: "papers", label: "📝 Question Bank & Practice Sheets (Class 1–12)" },
-    { type: "nav", key: "guru-stambh", label: "👨‍🏫 Guru Stambh — Verified Faculty Directory" },
-    { type: "nav", key: "gaurav-stambh", label: "🏆 Gaurav Stambh — Alumni & Toppers Wall" },
-    { type: "nav", key: "gallery", label: "🖼️ Campus Photo & Video Gallery" },
-    { type: "nav", key: "schemes", label: "🎓 Jharkhand Government Scholarships (e-Kalyan, CMMSS, GSCCS)" },
-    { type: "nav", key: "academics", label: "📚 Academics & JAC Syllabus (Class 1–12)" }
+    { key: "papers", label: "Question Bank & Practice Sheets (Class 1–12)" },
+    { key: "guru-stambh", label: "Guru Stambh — Verified Faculty Directory" },
+    { key: "gaurav-stambh", label: "Gaurav Stambh — Alumni & Toppers Wall" },
+    { key: "gallery", label: "Campus Photo & Video Gallery" },
+    { key: "schemes", label: "Jharkhand Government Scholarships (e-Kalyan, CMMSS, GSCCS)" },
+    { key: "academics", label: "Academics & JAC Syllabus (Class 1–12)" }
   ];
 
   const renderResults = (term) => {
@@ -984,8 +1026,8 @@ function openPortalSearchModal() {
         .map(
           (item) => `
             <button type="button" data-sq-nav="${item.key}"
-              class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[var(--leg-surface-alt)] hover:bg-[#c88a2b]/15 border leg-border text-xs font-bold leg-text-primary flex items-center justify-between transition-colors cursor-pointer">
-              <span>${escapeSafe(item.label)}</span><span class="opacity-60">→</span>
+              class="w-full text-left px-3.5 py-2.5 rounded-[4px] bg-[var(--vm-recess)] hover:border-[var(--vm-brass-500)] border leg-border text-xs font-semibold leg-text-primary flex items-center justify-between transition-colors cursor-pointer">
+              <span>${escapeSafe(item.label)}</span><span class="t-gold">→</span>
             </button>
           `
         )
@@ -994,9 +1036,9 @@ function openPortalSearchModal() {
         .map(
           (n) => `
             <button type="button" data-sq-notice="${n.idx}"
-              class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[var(--leg-surface-alt)] hover:bg-[#c88a2b]/15 border leg-border text-xs leg-text-primary transition-colors cursor-pointer">
-              <div class="font-bold truncate">📢 ${escapeSafe(n.title)}</div>
-              <div class="text-[10px] leg-text-muted mt-0.5">${escapeSafe(n.date)}</div>
+              class="w-full text-left px-3.5 py-2.5 rounded-[4px] bg-[var(--vm-recess)] hover:border-[var(--vm-brass-500)] border leg-border text-xs leg-text-primary transition-colors cursor-pointer">
+              <div class="font-semibold truncate">${escapeSafe(n.title)}</div>
+              <div class="text-[11px] leg-text-muted mt-0.5">${escapeSafe(n.date)}</div>
             </button>
           `
         )
@@ -1026,7 +1068,7 @@ function openPortalSearchModal() {
 }
 
 // ============================================================================
-// 7. CURVED STUDENT / TEACHER AUTH MODAL (CLASS 1–12 + INSTANT TEACHER PHOTO)
+// 7. HERITAGE ARCH-DOMED AUTH MODAL (ZERO BLUR, CLASS 1–12 + TEACHER PHOTO)
 // ============================================================================
 function closeCurvedAuthModal() {
   const modal = document.getElementById("legacy-auth-modal");
@@ -1040,134 +1082,133 @@ function mountCurvedAuthModal() {
 
   const modal = document.createElement("div");
   modal.id = "legacy-auth-modal";
-  modal.className = "fixed inset-0 z-[9996] bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5 overflow-y-auto";
+  modal.className = "fixed inset-0 z-[9996] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto";
   modal.innerHTML = `
     <div id="legacy-auth-card"
-      class="relative w-full max-w-[400px] min-h-[580px] max-h-[92vh] rounded-[34px] overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.48)] auth-royal-gradient flex flex-col justify-between my-auto border border-amber-300/20">
-
-      <div class="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-amber-400/15 blur-2xl"></div>
-      <div class="pointer-events-none absolute top-28 -left-14 w-36 h-36 rounded-full bg-rose-400/15 blur-2xl"></div>
+      class="relative w-full max-w-[420px] min-h-[520px] max-h-[92vh] overflow-hidden flex flex-col justify-between my-auto auth-sheet-animate">
 
       <button id="auth-close-btn" type="button" aria-label="Close Login"
-        class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm font-bold transition-colors cursor-pointer">
+        class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full border border-white/25 bg-black/25 hover:bg-black/40 text-white flex items-center justify-center text-sm font-semibold transition-colors cursor-pointer">
         ✕
       </button>
 
       <!-- VIEW 1: WELCOME -->
-      <div id="auth-view-welcome" class="relative z-10 flex-1 flex flex-col items-center justify-between px-7 py-12 text-center text-white auth-sheet-animate">
-        <div class="pt-6 space-y-3">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-white/15 border border-amber-300/35 flex items-center justify-center shadow-lg">
-            <svg class="w-9 h-9 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 9l10 6 10-6-10-6z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/>
-            </svg>
+      <div id="auth-view-welcome" class="relative z-10 flex-1 flex flex-col items-center justify-between px-7 py-10 text-center" style="color:var(--vm-on-navy)">
+        <div class="pt-4 space-y-3">
+          <div class="vm-niche vm-niche--emblem mx-auto">
+            <img src="favicon-192.png" alt="School Emblem" onerror="this.style.display='none'" />
           </div>
-          <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200">S.S. +2 High School, Gola</div>
-          <div class="text-xs text-white/80">Official Student &amp; Faculty Portal</div>
+          <div class="text-[11px] uppercase tracking-[0.18em]" style="color:var(--vm-brass-300)">S.S. +2 High School, Gola</div>
+          <div class="text-xs opacity-80">Official Student &amp; Faculty Portal</div>
         </div>
 
-        <div class="w-full space-y-4 my-auto py-8">
-          <h2 class="text-3xl font-extrabold tracking-tight">Welcome Back</h2>
-          <p class="text-xs text-amber-100/85 max-w-[260px] mx-auto">
-            Access your class dashboard, practice papers, syllabus, notices, and direct teacher messaging.
+        <div class="w-full space-y-4 my-auto py-6">
+          <h2 class="text-3xl font-semibold tracking-tight">Welcome Back</h2>
+          <p class="text-xs opacity-85 max-w-[280px] mx-auto leading-relaxed">
+            Access your class dashboard, practice papers, syllabus, official notices, and verified faculty directory.
           </p>
-          <div class="pt-4 space-y-3">
+          <div class="pt-3 space-y-3">
             <button type="button" data-auth-goto="signin"
-              class="w-full py-3.5 rounded-full border-2 border-white/80 text-white hover:bg-white/10 font-extrabold text-sm tracking-wider uppercase transition-all cursor-pointer">
+              class="w-full min-h-[46px] py-2.5 vm-btn--brass text-sm tracking-wider uppercase cursor-pointer">
               SIGN IN
             </button>
             <button type="button" data-auth-goto="signup"
-              class="w-full py-3.5 rounded-full bg-[#fffdf9] text-[#56142f] hover:bg-amber-50 font-extrabold text-sm tracking-wider uppercase shadow-lg transition-all cursor-pointer">
-              SIGN UP
+              class="w-full min-h-[46px] py-2.5 rounded-[10px] border border-white/50 hover:bg-white/10 text-white font-semibold text-sm tracking-wider uppercase transition-colors cursor-pointer">
+              CREATE ACCOUNT
             </button>
           </div>
         </div>
 
-        <div class="text-[11px] text-white/65 tracking-wide">S.S. +2 High School, Gola • Official Digital Portal</div>
+        <div class="text-[11px] opacity-70 tracking-wide">Established 1940 • UDISE: 20240701206</div>
       </div>
 
       <!-- VIEW 2: SIGN IN -->
       <div id="auth-view-signin" class="hidden relative z-10 flex-1 flex flex-col justify-between">
-        <div class="px-7 pt-9 pb-7 text-white">
-          <button type="button" data-auth-goto="welcome" class="text-xs text-amber-200 hover:text-white font-semibold mb-3 inline-flex items-center gap-1 cursor-pointer">← Back</button>
-          <h2 class="text-3xl font-extrabold leading-tight">Hello<br/>Sign in!</h2>
+        <div class="px-7 pt-8 pb-6" style="color:var(--vm-on-navy)">
+          <button type="button" data-auth-goto="welcome" class="text-xs hover:underline mb-2.5 inline-flex items-center gap-1 cursor-pointer" style="color:var(--vm-brass-300)">← Back</button>
+          <h2 class="text-2xl sm:text-3xl font-semibold leading-tight">Portal Sign In</h2>
+          <p class="text-xs opacity-80 mt-1">Students &amp; Verified Faculty</p>
         </div>
 
-        <form id="legacy-signin-form" class="bg-[#fffdf9] rounded-t-[36px] px-7 pt-8 pb-7 flex-1 flex flex-col justify-between space-y-5 overflow-y-auto auth-sheet-animate">
-          <div class="space-y-5">
+        <form id="legacy-signin-form" class="bg-[var(--vm-surface)] border-t-2 border-[var(--vm-brass-500)] px-7 pt-7 pb-7 flex-1 flex flex-col justify-between space-y-5 overflow-y-auto">
+          <div class="space-y-4">
             <div>
-              <label class="block text-xs font-bold text-[#8e1b2d] mb-1">Email Address</label>
-              <div class="relative flex items-center border-b border-[#d9cab3] focus-within:border-[#8e1b2d] pb-1.5">
-                <input id="signin-email" type="email" required placeholder="student@gmail.com"
-                  class="w-full bg-transparent text-sm text-[#1f1914] placeholder-[#8c7e6d] focus:outline-none pr-6" />
-                <span class="text-[#8c7e6d] text-xs">✓</span>
-              </div>
+              <label class="block text-xs font-semibold t-gold mb-1">Email Address</label>
+              <input id="signin-email" type="email" required placeholder="name@gmail.com"
+                class="w-full px-3.5 py-2.5 sacred-input text-sm" />
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-[#8e1b2d] mb-1">Password</label>
-              <div class="relative flex items-center border-b border-[#d9cab3] focus-within:border-[#8e1b2d] pb-1.5">
+              <label class="block text-xs font-semibold t-gold mb-1">Password</label>
+              <div class="relative flex items-center">
                 <input id="signin-password" type="password" required placeholder="••••••••"
-                  class="w-full bg-transparent text-sm text-[#1f1914] placeholder-[#8c7e6d] focus:outline-none pr-8" />
-                <button type="button" data-toggle-pass="signin-password" class="text-[#786b5d] hover:text-[#1f1914] text-xs font-bold cursor-pointer">👁</button>
+                  class="w-full px-3.5 py-2.5 pr-10 sacred-input text-sm" />
+                <button type="button" data-toggle-pass="signin-password"
+                  class="absolute right-3 text-xs leg-text-muted hover:text-[var(--vm-ink)] cursor-pointer" aria-label="Show Password">👁</button>
               </div>
-              <div class="text-right mt-2">
-                <button id="auth-forgot-btn" type="button" class="text-xs font-bold text-[#5c4f42] hover:text-[#8e1b2d] cursor-pointer">Forgot password?</button>
+              <div class="text-right mt-1.5">
+                <button id="auth-forgot-btn" type="button" class="text-xs font-semibold t-gold hover:underline cursor-pointer">Forgot password?</button>
               </div>
             </div>
 
-            <div id="signin-status" class="hidden text-xs font-semibold p-2.5 rounded-xl"></div>
+            <div id="signin-status" class="hidden text-xs font-semibold p-2.5 rounded-[4px]"></div>
 
             <button id="signin-submit-btn" type="submit"
-              class="w-full py-3.5 rounded-full auth-btn-gradient text-white font-extrabold text-sm tracking-wider uppercase shadow-lg transition-all cursor-pointer">
+              class="w-full min-h-[46px] py-2.5 vm-btn--brass text-sm tracking-wider uppercase cursor-pointer">
               SIGN IN
             </button>
           </div>
 
-          <div class="text-center pt-4 text-xs text-[#786b5d]">
-            Don't have an account?<br/>
-            <button type="button" data-auth-goto="signup" class="font-extrabold text-[#1f1914] hover:text-[#8e1b2d] mt-0.5 cursor-pointer">Sign up</button>
+          <div class="text-center pt-3 text-xs leg-text-muted">
+            Don't have an account?
+            <button type="button" data-auth-goto="signup" class="font-semibold t-gold hover:underline ml-1 cursor-pointer">Sign Up</button>
           </div>
         </form>
       </div>
 
-      <!-- VIEW 3: CREATE ACCOUNT (INDIVIDUAL CLASS 1–12 + GURU STAMBH TEACHER) -->
+      <!-- VIEW 3: CREATE ACCOUNT -->
       <div id="auth-view-signup" class="hidden relative z-10 flex-1 flex flex-col justify-between max-h-[92vh]">
-        <div class="px-7 pt-7 pb-5 text-white shrink-0">
-          <button type="button" data-auth-goto="welcome" class="text-xs text-amber-200 hover:text-white font-semibold mb-2 inline-flex items-center gap-1 cursor-pointer">← Back</button>
-          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">Create Your<br/>Account</h2>
+        <div class="px-7 pt-6 pb-4 shrink-0" style="color:var(--vm-on-navy)">
+          <button type="button" data-auth-goto="welcome" class="text-xs hover:underline mb-1.5 inline-flex items-center gap-1 cursor-pointer" style="color:var(--vm-brass-300)">← Back</button>
+          <h2 class="text-2xl font-semibold leading-tight">Create Account</h2>
         </div>
 
-        <form id="legacy-signup-form" class="bg-[#fffdf9] rounded-t-[36px] px-7 pt-6 pb-6 flex-1 overflow-y-auto space-y-4 auth-sheet-animate">
-          <div class="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#f4ede0] border border-[#e5d8c1]">
-            <button type="button" data-role-pick="student" class="auth-role-pill py-2 rounded-full text-xs font-extrabold bg-[#8e1b2d] text-white transition-all cursor-pointer">🎓 Student</button>
-            <button type="button" data-role-pick="teacher" class="auth-role-pill py-2 rounded-full text-xs font-extrabold text-[#5c4f42] hover:text-[#1f1914] transition-all cursor-pointer">👨‍🏫 Teacher</button>
+        <form id="legacy-signup-form" class="bg-[var(--vm-surface)] border-t-2 border-[var(--vm-brass-500)] px-6 pt-5 pb-6 flex-1 overflow-y-auto space-y-3.5">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-[10px] bg-[var(--vm-stone)] border leg-border">
+            <button type="button" data-role-pick="student"
+              class="auth-role-pill min-h-[38px] rounded-[8px] text-xs font-semibold bg-[var(--vm-navy-700)] text-[var(--vm-brass-300)] transition-colors cursor-pointer">
+              Student
+            </button>
+            <button type="button" data-role-pick="teacher"
+              class="auth-role-pill min-h-[38px] rounded-[8px] text-xs font-semibold leg-text-body transition-colors cursor-pointer">
+              Teacher
+            </button>
           </div>
           <input type="hidden" id="signup-role" value="student" />
 
           <div>
-            <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Full Name</label>
+            <label class="block text-[11px] font-semibold t-gold mb-1">Full Name</label>
             <input id="signup-name" type="text" required placeholder="e.g. Rahul Kumar"
-              class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none" />
+              class="w-full px-3 py-2 sacred-input text-sm" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Email</label>
+              <label class="block text-[11px] font-semibold t-gold mb-1">Email</label>
               <input id="signup-email" type="email" required placeholder="name@gmail.com"
-                class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none" />
+                class="w-full px-3 py-2 sacred-input text-sm" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Mobile No.</label>
+              <label class="block text-[11px] font-semibold t-gold mb-1">Mobile No.</label>
               <input id="signup-phone" type="tel" required pattern="[0-9]{10}" placeholder="10-digit mobile"
-                class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none" />
+                class="w-full px-3 py-2 sacred-input text-sm" />
             </div>
           </div>
 
           <div id="signup-student-fields" class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Class</label>
-              <select id="signup-class" class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none">
+              <label class="block text-[11px] font-semibold t-gold mb-1">Class</label>
+              <select id="signup-class" class="w-full px-3 py-2 sacred-input text-sm">
                 <option value="12">Class 12 (+2)</option>
                 <option value="11">Class 11 (+2)</option>
                 <option value="10" selected>Class 10 (Matric)</option>
@@ -1183,8 +1224,8 @@ function mountCurvedAuthModal() {
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Stream / Section</label>
-              <select id="signup-stream" class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none">
+              <label class="block text-[11px] font-semibold t-gold mb-1">Stream / Section</label>
+              <select id="signup-stream" class="w-full px-3 py-2 sacred-input text-sm">
                 <option value="General">General (1–10)</option>
                 <option value="Science">Science (+2)</option>
                 <option value="Arts">Arts (+2)</option>
@@ -1196,8 +1237,8 @@ function mountCurvedAuthModal() {
           <div id="signup-teacher-fields" class="hidden space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Designation</label>
-                <select id="signup-designation" class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none">
+                <label class="block text-[11px] font-semibold t-gold mb-1">Designation</label>
+                <select id="signup-designation" class="w-full px-3 py-2 sacred-input text-sm">
                   <option value="PGT (+2 Teacher)">PGT (+2 Teacher)</option>
                   <option value="TGT (High School)">TGT (High School)</option>
                   <option value="PRT (Primary)">PRT (Primary)</option>
@@ -1205,8 +1246,8 @@ function mountCurvedAuthModal() {
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Teaching Wing</label>
-                <select id="signup-wing" class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none">
+                <label class="block text-[11px] font-semibold t-gold mb-1">Teaching Wing</label>
+                <select id="signup-wing" class="w-full px-3 py-2 sacred-input text-sm">
                   <option value="11-12">Class 11–12 (+2)</option>
                   <option value="9-10">Class 9–10 (Matric)</option>
                   <option value="6-8">Class 6–8</option>
@@ -1217,79 +1258,80 @@ function mountCurvedAuthModal() {
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Primary Subject</label>
+                <label class="block text-[11px] font-semibold t-gold mb-1">Primary Subject</label>
                 <input id="signup-subject" type="text" placeholder="e.g. Physics"
-                  class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none" />
+                  class="w-full px-3 py-2 sacred-input text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Qualification</label>
+                <label class="block text-[11px] font-semibold t-gold mb-1">Qualification</label>
                 <input id="signup-qualification" type="text" placeholder="e.g. M.Sc, B.Ed"
-                  class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none" />
+                  class="w-full px-3 py-2 sacred-input text-sm" />
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Experience</label>
+                <label class="block text-[11px] font-semibold t-gold mb-1">Experience</label>
                 <input id="signup-experience" type="text" placeholder="e.g. 10+ Years"
-                  class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none" />
+                  class="w-full px-3 py-2 sacred-input text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Photo (Guru Stambh)</label>
+                <label class="block text-[11px] font-semibold t-gold mb-1">Photo (Guru Stambh)</label>
                 <input id="signup-photo" type="file" accept="image/*"
-                  class="w-full text-[11px] text-[#5c4f42] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-[#f1e8d8] file:text-[#1f1914] file:font-bold" />
-                <div id="signup-photo-preview" class="hidden mt-1.5 flex items-center gap-2 text-[10px] font-bold text-emerald-700"></div>
+                  class="w-full text-[11px] leg-text-body file:mr-2 file:py-1.5 file:px-2.5 file:rounded file:border-0 file:bg-[var(--vm-recess)] file:text-[var(--vm-ink)] file:font-semibold" />
+                <div id="signup-photo-preview" class="hidden mt-1.5 flex items-center gap-2 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400"></div>
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Short Message for Students</label>
+              <label class="block text-[11px] font-semibold t-gold mb-1">Short Message for Students</label>
               <input id="signup-thought" type="text" maxlength="160" placeholder="e.g. Discipline and curiosity build great futures."
-                class="w-full border-b border-[#d9cab3] focus:border-[#8e1b2d] pb-1.5 text-sm text-[#1f1914] bg-transparent focus:outline-none" />
+                class="w-full px-3 py-2 sacred-input text-sm" />
             </div>
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-[#8e1b2d] mb-0.5">Password (Min 6 chars)</label>
-            <div class="relative flex items-center border-b border-[#d9cab3] focus-within:border-[#8e1b2d] pb-1.5">
+            <label class="block text-[11px] font-semibold t-gold mb-1">Password (Min 6 chars)</label>
+            <div class="relative flex items-center">
               <input id="signup-password" type="password" required minlength="6" placeholder="Create strong password"
-                class="w-full bg-transparent text-sm text-[#1f1914] focus:outline-none pr-8" />
-              <button type="button" data-toggle-pass="signup-password" class="text-[#786b5d] hover:text-[#1f1914] text-xs font-bold cursor-pointer">👁</button>
+                class="w-full px-3 py-2 pr-10 sacred-input text-sm" />
+              <button type="button" data-toggle-pass="signup-password"
+                class="absolute right-3 text-xs leg-text-muted hover:text-[var(--vm-ink)] cursor-pointer" aria-label="Show Password">👁</button>
             </div>
           </div>
 
-          <div id="signup-status" class="hidden text-xs font-semibold p-2.5 rounded-xl"></div>
+          <div id="signup-status" class="hidden text-xs font-semibold p-2.5 rounded-[4px]"></div>
 
           <button id="signup-submit-btn" type="submit"
-            class="w-full py-3.5 rounded-full auth-btn-gradient text-white font-extrabold text-sm tracking-wider uppercase shadow-lg transition-all cursor-pointer">
+            class="w-full min-h-[46px] py-2.5 vm-btn--brass text-sm tracking-wider uppercase cursor-pointer">
             SIGN UP
           </button>
 
-          <div class="text-center pt-1 text-xs text-[#786b5d]">
+          <div class="text-center pt-1 text-xs leg-text-muted">
             Already have an account?
-            <button type="button" data-auth-goto="signin" class="font-extrabold text-[#1f1914] hover:text-[#8e1b2d] ml-1 cursor-pointer">Sign In</button>
+            <button type="button" data-auth-goto="signin" class="font-semibold t-gold hover:underline ml-1 cursor-pointer">Sign In</button>
           </div>
         </form>
       </div>
 
       <!-- VIEW 4: PROFILE -->
       <div id="auth-view-profile" class="hidden relative z-10 flex-1 flex flex-col justify-between">
-        <div class="px-7 pt-9 pb-6 text-white">
-          <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Authenticated Session</div>
-          <h2 id="profile-name-display" class="text-2xl font-extrabold mt-1">Welcome</h2>
-          <p id="profile-role-badge" class="text-xs text-amber-100 mt-1"></p>
+        <div class="px-7 pt-8 pb-6" style="color:var(--vm-on-navy)">
+          <div class="text-[11px] uppercase tracking-widest" style="color:var(--vm-brass-300)">Authenticated Session</div>
+          <h2 id="profile-name-display" class="text-2xl font-semibold mt-1">Welcome</h2>
+          <p id="profile-role-badge" class="text-xs opacity-85 mt-1"></p>
         </div>
 
-        <div class="bg-[#fffdf9] rounded-t-[36px] px-7 pt-7 pb-7 flex-1 flex flex-col justify-between space-y-5 auth-sheet-animate">
-          <div id="profile-details-box" class="space-y-3 text-sm text-[#443a31]"></div>
+        <div class="bg-[var(--vm-surface)] border-t-2 border-[var(--vm-brass-500)] px-7 pt-6 pb-7 flex-1 flex flex-col justify-between space-y-5">
+          <div id="profile-details-box" class="space-y-3 text-sm leg-text-body"></div>
 
           <div class="space-y-2.5">
             <button id="profile-open-dashboard-btn" type="button"
-              class="w-full py-3.5 rounded-full auth-btn-gradient text-white font-extrabold text-xs tracking-wider uppercase shadow-md cursor-pointer">
+              class="w-full min-h-[46px] py-2.5 vm-btn--brass text-xs tracking-wider uppercase cursor-pointer">
               Open My Dashboard →
             </button>
             <button id="profile-logout-btn" type="button"
-              class="w-full py-3 rounded-full border border-[#d9cab3] text-[#443a31] hover:bg-red-50 hover:text-red-700 hover:border-red-300 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer">
+              class="w-full min-h-[42px] py-2 rounded-[10px] border leg-border leg-text-body hover:border-red-500 hover:text-red-500 font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer">
               Sign Out
             </button>
           </div>
@@ -1325,8 +1367,8 @@ function mountCurvedAuthModal() {
       modal.querySelectorAll("[data-role-pick]").forEach((b) => {
         const active = b.getAttribute("data-role-pick") === role;
         b.className = active
-          ? "auth-role-pill py-2 rounded-full text-xs font-extrabold bg-[#8e1b2d] text-white transition-all cursor-pointer"
-          : "auth-role-pill py-2 rounded-full text-xs font-extrabold text-[#5c4f42] hover:text-[#1f1914] transition-all cursor-pointer";
+          ? "auth-role-pill min-h-[38px] rounded-[8px] text-xs font-semibold bg-[var(--vm-navy-700)] text-[var(--vm-brass-300)] transition-colors cursor-pointer"
+          : "auth-role-pill min-h-[38px] rounded-[8px] text-xs font-semibold leg-text-body transition-colors cursor-pointer";
       });
 
       document.getElementById("signup-student-fields").classList.toggle("hidden", role !== "student");
@@ -1352,9 +1394,9 @@ function mountCurvedAuthModal() {
       if (prevEl) {
         if (signupTeacherPhotoDataUrl) {
           const kb = Math.round((signupTeacherPhotoDataUrl.length * 3) / 4 / 1024);
-          prevEl.innerHTML = `<img src="${signupTeacherPhotoDataUrl}" class="w-8 h-8 rounded-lg object-cover object-top border border-emerald-500" /> <span>✓ Ready (${kb} KB)</span>`;
+          prevEl.innerHTML = `<img src="${signupTeacherPhotoDataUrl}" class="w-8 h-8 rounded object-cover object-top border border-emerald-600" /> <span>✓ Ready (${kb} KB)</span>`;
         } else {
-          prevEl.textContent = "⚠️ Could not read image. Try JPG/PNG.";
+          prevEl.textContent = "Could not read image. Try JPG/PNG.";
         }
       }
     });
@@ -1506,8 +1548,8 @@ function showAuthStatus(el, msg, isError) {
   if (!el) return;
   el.textContent = msg;
   el.className = isError
-    ? "text-xs font-semibold p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 block"
-    : "text-xs font-semibold p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 block";
+    ? "text-xs font-semibold p-2.5 rounded-[4px] bg-red-600/10 border border-red-600/40 text-red-600 dark:text-red-300 block"
+    : "text-xs font-semibold p-2.5 rounded-[4px] bg-emerald-600/10 border border-emerald-600/40 text-emerald-700 dark:text-emerald-300 block";
 }
 
 function renderProfileSheet() {
@@ -1526,12 +1568,12 @@ function renderProfileSheet() {
 
   document.getElementById("profile-role-badge").textContent = roleText;
   document.getElementById("profile-details-box").innerHTML = `
-    <div class="p-3.5 rounded-2xl bg-[#f4ede0] border border-[#e5d8c1] space-y-1.5 text-xs">
-      <div><span class="text-[#786b5d]">Email:</span> <strong class="text-[#1f1914]">${escapeSafe(currentUser.email)}</strong></div>
-      <div><span class="text-[#786b5d]">Mobile:</span> <strong class="text-[#1f1914]">${escapeSafe(p.phone || "Not set")}</strong></div>
-      <div><span class="text-[#786b5d]">Account Status:</span>
-        <strong class="${p.approved ? "text-emerald-700" : "text-amber-700"}">
-          ${p.approved ? "✓ Verified Active" : "⏳ Awaiting Admin Verification"}
+    <div class="p-3.5 rounded-[4px] bg-[var(--vm-recess)] border leg-border space-y-1.5 text-xs">
+      <div><span class="leg-text-muted">Email:</span> <strong class="leg-text-primary">${escapeSafe(currentUser.email)}</strong></div>
+      <div><span class="leg-text-muted">Mobile:</span> <strong class="leg-text-primary">${escapeSafe(p.phone || "Not set")}</strong></div>
+      <div><span class="leg-text-muted">Account Status:</span>
+        <strong class="${p.approved ? "text-emerald-600 dark:text-emerald-400" : "t-saffron"}">
+          ${p.approved ? "✓ Verified Active" : "Awaiting Admin Verification"}
         </strong>
       </div>
     </div>
@@ -1541,12 +1583,12 @@ function renderProfileSheet() {
   if (dashBtn) {
     if (isPendingTeacher) {
       dashBtn.disabled = true;
-      dashBtn.textContent = "⏳ Waiting for Principal / Admin Approval";
-      dashBtn.className = "w-full py-3.5 rounded-full bg-[#e5d8c1] text-[#786b5d] font-extrabold text-xs tracking-wider uppercase cursor-not-allowed";
+      dashBtn.textContent = "Waiting for Principal / Admin Approval";
+      dashBtn.className = "w-full min-h-[46px] py-2.5 rounded-[10px] bg-[var(--vm-stone)] leg-text-muted font-semibold text-xs tracking-wider uppercase cursor-not-allowed";
     } else {
       dashBtn.disabled = false;
       dashBtn.textContent = isApprovedTeacher ? "Open Teacher Command Studio →" : "Open My Student Dashboard →";
-      dashBtn.className = "w-full py-3.5 rounded-full auth-btn-gradient text-white font-extrabold text-xs tracking-wider uppercase shadow-md cursor-pointer";
+      dashBtn.className = "w-full min-h-[46px] py-2.5 vm-btn--brass text-xs tracking-wider uppercase cursor-pointer";
     }
   }
 }
@@ -1575,7 +1617,7 @@ function openCurvedAuthModal(initialView = "welcome") {
 window.openSchoolPortalAuth = openCurvedAuthModal;
 
 // ============================================================================
-// 8. CLEAN BRIDGE FOR portal-dashboards.js, campus-experience-admin.js & question-paper-studio.js
+// 8. CLEAN BRIDGE FOR DASHBOARDS, ADMIN & QUESTION PAPER STUDIO
 // ============================================================================
 window.LegacyPortalBridge = {
   getSession: () => ({
@@ -1588,8 +1630,11 @@ window.LegacyPortalBridge = {
   refreshProfile: () => (currentUser ? fetchFreshUserProfile(currentUser.uid) : Promise.resolve(null)),
   openNoticeViewer: openNoticeViewerModal,
   setActiveNavTab,
-  refreshNotices: async () => {
-    await syncMarqueeNotices();
+ refreshNotices: async () => {
+    try {
+      sessionStorage.removeItem(NOTICE_CACHE_KEY);
+    } catch (e) {}
+    await syncMarqueeNotices(true);
     window.dispatchEvent(new CustomEvent("backend-ready"));
   }
 };
@@ -1608,30 +1653,33 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ============================================================================
-// 9. BOOTSTRAP
+// 9. BOOTSTRAP (SANDHYA AARTI DEFAULT + MPA-SMART ROUTER)
 // ============================================================================
 function bootLegacyPortal() {
   document.documentElement.lang = "en";
-  injectEyeFriendlyStyles();
+  injectStructuralMotionStyles();
   mountLegacyHeader();
-  wrapSwitchViewForGallery();
+  installMPASmartWrappers();
 
-  const savedTheme = localStorage.getItem("gola_school_theme") || "light";
+  let savedTheme = "dark";
+  try {
+    savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
+  } catch (e) {}
   applyEyeFriendlyTheme(savedTheme);
 
   initFirebaseSafe();
-  syncMarqueeNotices();
+  syncMarqueeNotices(false);
 
-  setTimeout(wrapSwitchViewForGallery, 300);
+  setTimeout(installMPASmartWrappers, 300);
   window.addEventListener("load", () => {
-    wrapSwitchViewForGallery();
-    setTimeout(wrapSwitchViewForGallery, 400);
+    installMPASmartWrappers();
+    setTimeout(installMPASmartWrappers, 400);
   });
 
   window.addEventListener("backend-ready", () => {
     initFirebaseSafe();
-    wrapSwitchViewForGallery();
-    setTimeout(syncMarqueeNotices, 350);
+    installMPASmartWrappers();
+    setTimeout(() => syncMarqueeNotices(false), 350);
   });
 }
 
