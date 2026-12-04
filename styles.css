@@ -1518,3 +1518,94 @@ html[data-theme="light"] .heritage .masthead .vm-estd {
     background-size: 38px 20px;
   }
 }
+/* ============================================================================
+   FINAL HERITAGE POLISH (v7.2): CAMPUS MAP, GALLERY, QUESTION BANK & DASHBOARD
+   Zero JS Changes • @media screen Guarded (A4 Exam Print 100% Untouched)
+============================================================================ */
+@media screen {
+  /* 1. HOME CAMPUS MAP — CARVED PLAQUE + 6PX BRASS PICTURE-MAT FRAME */
+  .heritage #school-campus-map-section > div,
+  .heritage #school-campus-map-section .rounded-2xl,
+  .heritage #school-campus-map-section .rounded-3xl {
+    border-radius: 4px !important;
+    border: 1px solid var(--vm-line-soft);
+    outline: 1px solid var(--vm-line-soft);
+    outline-offset: -6px;
+    background-color: var(--vm-surface);
+    box-shadow: var(--vm-shadow-1);
+  }
+
+  .heritage #school-campus-map-section iframe {
+    padding: 6px;
+    background-color: var(--vm-recess);
+    border: 1.5px solid var(--vm-brass-500) !important;
+    border-radius: 4px !important;
+    box-shadow: var(--vm-shadow-1);
+  }
+
+  /* 2. GALLERY PAGE — 6PX FRAMED PHOTO/VIDEO MATS (NO GENERIC BUBBLES) */
+  .heritage #view-gallery .rounded-2xl,
+  .heritage #view-gallery .rounded-3xl {
+    border-radius: 4px !important;
+    border: 1px solid var(--vm-line-soft);
+    background-color: var(--vm-surface);
+    box-shadow: var(--vm-shadow-1);
+  }
+
+  .heritage #view-gallery img,
+  .heritage #view-gallery iframe {
+    border-radius: 2px !important;
+  }
+
+  .heritage #view-gallery button:not(.rounded-full) {
+    border-radius: 10px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .heritage #view-gallery .rounded-2xl,
+    .heritage #view-gallery .rounded-3xl {
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .heritage #view-gallery .rounded-2xl:hover,
+    .heritage #view-gallery .rounded-3xl:hover {
+      transform: translateY(-2px);
+      border-color: var(--vm-brass-500);
+    }
+  }
+
+  /* 3. QUESTION BANK PAGE — STONE PLAQUES + CRISP HERITAGE INPUTS */
+  .heritage #view-papers .rounded-2xl,
+  .heritage #view-papers .rounded-3xl {
+    border-radius: 4px !important;
+    border: 1px solid var(--vm-line-soft);
+    outline: 1px solid var(--vm-line-soft);
+    outline-offset: -6px;
+    background-color: var(--vm-surface);
+    box-shadow: var(--vm-shadow-1);
+  }
+
+  .heritage #view-papers input,
+  .heritage #view-papers select {
+    border-radius: 10px !important;
+    border: 1px solid var(--vm-line);
+    background-color: var(--vm-surface);
+    color: var(--vm-ink);
+    min-height: 42px;
+  }
+
+  .heritage #view-papers input:focus,
+  .heritage #view-papers select:focus {
+    border-color: var(--vm-brass-500);
+    outline: 2px solid var(--vm-navy-500);
+    outline-offset: 2px;
+  }
+
+  /* 4. STUDENT & TEACHER DASHBOARD MODAL — BRASS TOP CROWN */
+  .heritage #portal-dashboard-modal > div {
+    border-radius: 6px !important;
+    border: 1px solid var(--vm-line);
+    border-top: 2px solid var(--vm-brass-500);
+    box-shadow: var(--vm-shadow-2);
+  }
+}
