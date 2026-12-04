@@ -281,17 +281,16 @@ function renderSchemesGrid() {
             ${s.elig}
           </div>
         </div>
-        ${
-          s.link
-            ? `<a href="${s.link}" target="_blank" rel="noopener noreferrer"
+        ${s.link
+        ? `<a href="${s.link}" target="_blank" rel="noopener noreferrer"
                  class="pt-2 inline-flex items-center justify-between gap-2 text-sm font-semibold t-gold underline underline-offset-4 decoration-[#B8893A]">
                  <span>${s.btn}</span>
                  <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
                </a>`
-            : `<div class="pt-2 text-xs font-semibold t-saffron border-t leg-border">
+        : `<div class="pt-2 text-xs font-semibold t-saffron border-t leg-border">
                  ${s.btn}
                </div>`
-        }
+      }
       </article>
     `;
   }).join("");
@@ -415,12 +414,11 @@ function renderVerifiedFacultyWall() {
 
           <div class="flex items-center gap-4">
             <div class="vm-niche vm-niche--portrait">
-              ${
-                safePhoto
-                  ? `<img src="${escapeHTML(safePhoto)}" alt="${escapeHTML(f.fullName)}" loading="lazy" decoding="async"
+              ${safePhoto
+          ? `<img src="${escapeHTML(safePhoto)}" alt="${escapeHTML(f.fullName)}" loading="lazy" decoding="async"
                        onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${escapeHTML(initials)}',style:'font-family:var(--vm-font-display);font-size:1.25rem;color:var(--vm-brass-300)'}))" />`
-                  : `<span style="font-family:var(--vm-font-display);font-size:1.25rem;color:var(--vm-brass-300)">${escapeHTML(initials)}</span>`
-              }
+          : `<span style="font-family:var(--vm-font-display);font-size:1.25rem;color:var(--vm-brass-300)">${escapeHTML(initials)}</span>`
+        }
             </div>
             <div class="space-y-0.5 min-w-0">
               <h3 class="text-lg font-semibold t-heading truncate">${escapeHTML(f.fullName)}</h3>
@@ -441,15 +439,14 @@ function renderVerifiedFacultyWall() {
           </div>
         </div>
 
-        ${
-          f.thoughtForStudents
-            ? `<div class="p-4 rounded-[4px] sacred-inner-box space-y-1">
+        ${f.thoughtForStudents
+          ? `<div class="p-4 rounded-[4px] sacred-inner-box space-y-1">
                  <span class="text-[10px] uppercase tracking-widest t-gold block">Message for Students</span>
                  <p class="text-sm italic t-heading leading-relaxed">
                    "${escapeHTML(f.thoughtForStudents)}"
                  </p>
                </div>`
-            : ""
+          : ""
         }
       </article>
     `;
