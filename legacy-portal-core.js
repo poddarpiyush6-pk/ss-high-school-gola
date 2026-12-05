@@ -314,7 +314,7 @@ function mountLegacyHeader() {
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex items-center justify-between gap-2.5 sm:gap-4">
         <a href="index.html" class="flex items-center gap-3 shrink-0 md:w-1/4" aria-label="S.S. +2 High School, Gola Home">
           <div class="vm-niche vm-niche--emblem">
-            <img src="favicon-192.png" alt="S.S. +2 High School, Gola Emblem"
+            <img src="header-emblem.webp" alt="S.S. +2 High School, Gola Emblem"
               onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
             <svg style="display:none;color:#0B3066" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 9l10 6 10-6-10-6z"/>
