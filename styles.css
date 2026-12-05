@@ -1609,3 +1609,16 @@ html[data-theme="light"] .heritage .masthead .vm-estd {
     box-shadow: var(--vm-shadow-2);
   }
 }
+/* Header Arch Frame — Full-Bleed Photo Fit (Footer Untouched) */
+.heritage .masthead .vm-niche--emblem {
+  background-color: #060F22;
+  padding: 0;
+  overflow: hidden;
+}
+
+.heritage .masthead .vm-niche--emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
