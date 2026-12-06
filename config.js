@@ -29,7 +29,7 @@ window.SCHOOL_MASTER_CONFIG = {
 
     // 3. [EDIT_HERE_STUDENT_COUNT] -> Students ki sankhya yahan badlein
     metrics: {
-        studentStrength: "", // Add an official student count when it is verified.
+        studentStrength: "2440+", // Add an official student count when it is verified.
         initialVidyaDeeps: 1940  // Default sacred lamp counter
     },
 
@@ -83,7 +83,7 @@ window.SCHOOL_MASTER_CONFIG = {
     // 6. [EDIT_HERE_CREATOR_CREDIT] -> Sab hone ke baad apna naam yahan dalein
     creatorCredit: {
         name: "PIYUSH PODDAR",
-        batchYear: "batch-2025 SCIENCE",
+        batchYear: "Batch-2025 SCIENCE",
         roleHi: "पूर्व छात्र एवं प्रमुख आर्किटेक्ट (Alma Mater Tribute)",
         roleEn: "Proud Alumnus & Principal Full-Stack Architect"
     }
