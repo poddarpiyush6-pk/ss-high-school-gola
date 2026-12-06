@@ -361,9 +361,9 @@ function renderVerifiedFacultyWall() {
             </span>
           </div>
           <div class="flex items-center gap-4">
-            <div class="vm-niche vm-niche--portrait" aria-label="Principal Portrait">
-              <span class="text-xl font-semibold tracking-wide" style="font-family:var(--vm-font-display);color:var(--vm-brass-300)">APT</span>
-            </div>
+          <div class="vm-niche vm-niche--portrait overflow-hidden p-0" aria-label="Principal Portrait">
+  <img src="principal.webp" alt="Smt. Anupa Pushpa Tirkey — Principal" class="w-full h-full object-cover object-top" loading="lazy" />
+</div>
             <div class="space-y-1 min-w-0">
               <h3 class="text-lg font-semibold t-heading leading-snug">Smt. Anupa Pushpa Tirkey</h3>
               <p class="text-xs uppercase tracking-widest t-gold">Principal</p>
